@@ -10,7 +10,7 @@
 ## Supabase persistence
 - [x] Create requested tables, ownership policies, public projections, and private image storage.
 - [x] Connect authenticated workspace actions and public storefront without changing appearance.
-- [ ] Verify persistence and access isolation with tests and the running app.
+- [x] Verify transactional database persistence, owner isolation, and public filtering with rollback tests; verify signed-out access and storefront on desktop/mobile.
 - [x] Add password-only first screen and second fixed-password screen with server validation.
 - [ ] Activate and verify two-password access — passwords configured securely; waits on the owner's Supabase Auth account.
 - [ ] Enable public product-image uploads — workspace policy blocks public buckets; needs owner permission setting and bucket made public.
