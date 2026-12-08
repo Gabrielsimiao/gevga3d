@@ -38,7 +38,7 @@ use the editor.
 - Store source photos as Lovable asset pointers and use their CDN URLs; source-only `/src/assets` URLs do not survive publication.
 - Preserve the imported appearance system and its source-compatible Button variant; migration should not redesign the original controls.
 - Protect panel leaves under the pathless authenticated layout while preserving their public URL paths; server functions and RLS both require the owner and a server-issued approval for the current Supabase session.
-- Validate the first credential through Supabase Auth and seal its pending session in a short-lived HttpOnly cookie; release tokens only after the server validates the second credential.
+- Validate both owner-chosen credentials against server secrets, seal only first-step proof in a short-lived HttpOnly cookie, and provision/sign in a deterministic internal Supabase owner identity only after both pass; a separate generated Auth password preserves owner RLS without requiring email registration or exposing a direct login credential.
 - Public reads use invoker views over publication-only projection tables; private costs and customer/financial data never enter those projections.
 - Keep seasonal theme IDs owner-namespaced and normalize nested history/item relationships through the persistence adapter; this prevents cross-owner references and preserves source screen types.
 - Upload product photos only after the bucket is public and the owner session is verified; never persist data URLs or temporary signed URLs as catalog photos.

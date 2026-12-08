@@ -12,5 +12,5 @@
 - [x] Connect authenticated workspace actions and public storefront without changing appearance.
 - [x] Verify transactional database persistence, owner isolation, and public filtering with rollback tests; verify signed-out access and storefront on desktop/mobile.
 - [x] Add password-only first screen and second fixed-password screen with server validation.
-- [ ] Activate and verify two-password access — passwords configured securely; waits on the owner's Supabase Auth account.
+- [x] Activate and verify two-password access without manual account registration — both configured credentials open the panel, reload retains access, and sign-out revokes it.
 - [ ] Enable public product-image uploads — workspace policy blocks public buckets; needs owner permission setting and bucket made public.
