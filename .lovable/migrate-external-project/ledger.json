@@ -1,0 +1,112 @@
+{
+  "source": "code-archive",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "React/Vite frontend with 11 screens",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "schema",
+      "source": "No database calls or schema; explicit in-memory demo",
+      "outcome": "absent",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "records",
+      "source": "Bundled mockData.ts demo fixtures",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "auth identities",
+      "source": "No login or user identity implementation",
+      "outcome": "absent",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "authorization",
+      "source": "Management screens are public in source",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "12 source JPGs used in app and one unused reference screenshot PNG retained as asset pointers",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "external providers",
+      "source": "WhatsApp click-to-chat; no executed Google AI calls",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "WhatsApp link and populated message verified; actual message sending requires the customer in WhatsApp."
+    },
+    {
+      "capability": "public endpoints",
+      "source": "No API endpoints",
+      "outcome": "absent",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "callbacks",
+      "source": "None detected",
+      "outcome": "absent",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "webhooks",
+      "source": "None detected",
+      "outcome": "absent",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "schedules",
+      "source": "Browser-only seasonal theme timers",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "secrets",
+      "source": "No user-owned runtime secrets referenced",
+      "outcome": "absent",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "cutover",
+      "source": "Not published",
+      "outcome": "pending",
+      "status": "pending",
+      "next_action": "Publish when approved"
+    },
+    {
+      "capability": "verification",
+      "source": "Original storefront and management workflows",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None"
+    }
+  ],
+  "verification": {
+    "preview_build": "build OK",
+    "tests": "5 tests passed",
+    "routes": "All 11 content routes visited with unique titles; /sistema redirects to dashboard",
+    "browser": "No page errors; product create/read/update/delete verified across navigation; calculator R$10 cost to R$14.29 price verified; populated WhatsApp order link clicked",
+    "responsive": "390x844 storefront and dashboard checked; no horizontal overflow",
+    "data": "Source demo fixtures retained. No production database or login existed; changes remain in-memory and reset on reload.",
+    "publication": "Pending owner publication; published runtime not yet verified"
+  }
+}
