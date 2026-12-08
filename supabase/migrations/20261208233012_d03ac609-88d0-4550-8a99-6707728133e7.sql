@@ -1,0 +1,1 @@
+CREATE POLICY server_only ON public.panel_login_attempts FOR ALL TO service_role USING(true) WITH CHECK(true);
