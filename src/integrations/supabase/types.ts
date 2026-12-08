@@ -449,6 +449,47 @@ export type Database = {
           },
         ]
       }
+      panel_login_attempts: {
+        Row: {
+          attempts: number
+          bucket: string
+          window_started: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          bucket: string
+          window_started?: string
+        }
+        Update: {
+          attempts?: number
+          bucket?: string
+          window_started?: string
+        }
+        Relationships: []
+      }
+      panel_sessions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          session_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category: string
@@ -935,6 +976,14 @@ export type Database = {
       apply_workspace_changes: {
         Args: { changes: Json; expected_revision: number }
         Returns: number
+      }
+      consume_panel_attempt: {
+        Args: { attempt_bucket: string }
+        Returns: boolean
+      }
+      panel_session_verified: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
     }
     Enums: {
