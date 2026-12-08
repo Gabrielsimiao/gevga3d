@@ -692,6 +692,132 @@ export type Database = {
         }
         Relationships: []
       }
+      storefront_brand_data: {
+        Row: {
+          active_site_theme_id: string | null
+          display_brand_name: string | null
+          id: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          active_site_theme_id?: string | null
+          display_brand_name?: string | null
+          id?: boolean
+        }
+        Update: {
+          active_site_theme_id?: string | null
+          display_brand_name?: string | null
+          id?: boolean
+        }
+        Relationships: []
+      }
+      storefront_product_data: {
+        Row: {
+          category: string | null
+          description: string | null
+          estimated_print_time: string | null
+          id: string
+          image_url: string | null
+          material: string | null
+          name: string
+          sale_price: number | null
+          status: string | null
+          visible_in_storefront: boolean | null
+          weight_grams: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          description?: string | null
+          estimated_print_time?: string | null
+          id: string
+          image_url?: string | null
+          material?: string | null
+          name: string
+          sale_price?: number | null
+          status?: string | null
+          visible_in_storefront?: boolean | null
+          weight_grams?: number | null
+        }
+        Update: {
+          category?: string | null
+          description?: string | null
+          estimated_print_time?: string | null
+          id?: string
+          image_url?: string | null
+          material?: string | null
+          name?: string
+          sale_price?: number | null
+          status?: string | null
+          visible_in_storefront?: boolean | null
+          weight_grams?: number | null
+        }
+        Relationships: []
+      }
+      storefront_theme_data: {
+        Row: {
+          button_shape: string | null
+          decorative_motif: string | null
+          description: string | null
+          hero_cta_label: string | null
+          hero_eyebrow: string | null
+          hero_subtitle: string | null
+          hero_title: string | null
+          highlight_description: string | null
+          highlight_title: string | null
+          id: string
+          is_custom: boolean | null
+          is_default: boolean | null
+          name: string | null
+          palette: Json | null
+          preview_image_url: string | null
+          promo_highlight: string | null
+          schedule: Json | null
+          section_style: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          button_shape?: string | null
+          decorative_motif?: string | null
+          description?: string | null
+          hero_cta_label?: string | null
+          hero_eyebrow?: string | null
+          hero_subtitle?: string | null
+          hero_title?: string | null
+          highlight_description?: string | null
+          highlight_title?: string | null
+          id: string
+          is_custom?: boolean | null
+          is_default?: boolean | null
+          name?: string | null
+          palette?: Json | null
+          preview_image_url?: string | null
+          promo_highlight?: string | null
+          schedule?: Json | null
+          section_style?: string | null
+        }
+        Update: {
+          button_shape?: string | null
+          decorative_motif?: string | null
+          description?: string | null
+          hero_cta_label?: string | null
+          hero_eyebrow?: string | null
+          hero_subtitle?: string | null
+          hero_title?: string | null
+          highlight_description?: string | null
+          highlight_title?: string | null
+          id?: string
+          is_custom?: boolean | null
+          is_default?: boolean | null
+          name?: string | null
+          palette?: Json | null
+          preview_image_url?: string | null
+          promo_highlight?: string | null
+          schedule?: Json | null
+          section_style?: string | null
+        }
+        Relationships: []
+      }
       suppliers: {
         Row: {
           contact_name: string | null
@@ -752,6 +878,32 @@ export type Database = {
           weight_grams: number | null
         }
         ComputedFields: never
+        Insert: {
+          category?: string | null
+          description?: string | null
+          estimated_print_time?: string | null
+          id?: string | null
+          image_url?: string | null
+          material?: string | null
+          name?: string | null
+          sale_price?: number | null
+          status?: string | null
+          visible_in_storefront?: boolean | null
+          weight_grams?: number | null
+        }
+        Update: {
+          category?: string | null
+          description?: string | null
+          estimated_print_time?: string | null
+          id?: string | null
+          image_url?: string | null
+          material?: string | null
+          name?: string | null
+          sale_price?: number | null
+          status?: string | null
+          visible_in_storefront?: boolean | null
+          weight_grams?: number | null
+        }
         Relationships: []
       }
       storefront_settings: {
@@ -783,45 +935,6 @@ export type Database = {
       apply_workspace_changes: {
         Args: { changes: Json; expected_revision: number }
         Returns: number
-      }
-      public_storefront_products: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          category: string
-          description: string
-          estimated_print_time: string
-          id: string
-          image_url: string
-          material: string
-          name: string
-          sale_price: number
-          status: string
-          visible_in_storefront: boolean
-          weight_grams: number
-        }[]
-      }
-      public_storefront_settings: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          button_shape: string
-          decorative_motif: string
-          description: string
-          display_brand_name: string
-          hero_cta_label: string
-          hero_eyebrow: string
-          hero_subtitle: string
-          hero_title: string
-          highlight_description: string
-          highlight_title: string
-          id: string
-          is_custom: boolean
-          is_default: boolean
-          name: string
-          palette: Json
-          preview_image_url: string
-          promo_highlight: string
-          section_style: string
-        }[]
       }
     }
     Enums: {

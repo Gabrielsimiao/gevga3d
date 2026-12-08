@@ -11,3 +11,5 @@
 - [ ] Create requested tables, ownership policies, public projections, and image storage.
 - [ ] Connect authenticated workspace actions and public storefront without changing appearance.
 - [ ] Verify persistence and access isolation with tests and the running app.
+- [ ] Add password-only first screen and second fixed-password screen with server validation.
+- [ ] Activate and verify two-password access — waits on secure password configuration and the owner's Supabase account.
