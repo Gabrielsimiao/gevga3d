@@ -1,7 +1,22 @@
 import { describe,expect,it } from 'vitest';
 import { createWorkspaceEncoder,decodeWorkspace,diffSnapshots,emptySnapshot,publicProduct } from '@/features/gevga/persistence';
-import { monthlyCashflow } from '@/features/gevga/utils/cashflow';
+import { dashboardTotals,monthlyCashflow } from '@/features/gevga/utils/cashflow';
+import type { IncomeEntry, ExpenseEntry } from '@/features/gevga/types';
 describe('Supabase workspace persistence',()=>{
+  it('starts dashboard financial indicators at zero without fictitious balances',()=>{
+    expect(dashboardTotals([],[],new Date('2026-12-08T00:00:00Z'))).toEqual({totalIncomesMonth:0,totalExpensesMonth:0,monthResult:0,currentBalance:0});
+  });
+  it('calculates dashboard indicators from real paid records for the current month',()=>{
+    const incomes:IncomeEntry[]=[
+      {id:'i',description:'Venda',category:'Produtos',amount:120,date:'2026-12-08',paymentMethod:'Pix',isPaid:true},
+      {id:'pending',description:'Pendente',category:'Produtos',amount:500,date:'2026-12-08',paymentMethod:'Pix',isPaid:false},
+      {id:'old',description:'Anterior',category:'Produtos',amount:40,date:'2026-11-08',paymentMethod:'Pix',isPaid:true},
+      {id:'later',description:'Janeiro',category:'Produtos',amount:70,date:'2026-12-08',paidDate:'2027-01-02',paymentMethod:'Pix',isPaid:true},
+    ];
+    const expenses:ExpenseEntry[]=[{id:'e',description:'Compra',category:'Insumos',amount:30,date:'2026-12-08',paymentMethod:'Pix',isPaid:true}];
+    expect(dashboardTotals(incomes,expenses,new Date('2026-12-08T00:00:00Z'))).toEqual({totalIncomesMonth:120,totalExpensesMonth:30,monthResult:90,currentBalance:200});
+    expect(dashboardTotals(incomes,expenses,new Date('2027-01-08T00:00:00Z')).totalIncomesMonth).toBe(70);
+  });
   it('keeps private production cost out of the public product mapping',()=>{
     expect(publicProduct({id:'p',name:'Peça',sale_price:95,production_cost:42}).productionCost).toBe(0);
   });

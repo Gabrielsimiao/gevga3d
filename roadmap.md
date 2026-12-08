@@ -1,5 +1,10 @@
 # Migration roadmap
 
+## Requested panel cleanup
+- [x] Move access to /adm, update redirects, and retain /auth as a compatibility redirect; verify desktop/mobile and protected-page redirects.
+- [x] Remove fictitious dashboard totals, comparisons, and revenue goal without deleting real records; verify zero state and paid-record calculations with tests.
+- [ ] Verify authenticated dashboard visually — configured-password login did not advance; managed sign-in cannot mint a session for this user-managed backend.
+
 - [x] Inspect archive and inventory capabilities.
 - [x] Preserve source screens, design, fixtures, and image assets.
 - [x] Replace source routing with TanStack leaf routes and shared state.

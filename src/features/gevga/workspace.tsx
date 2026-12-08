@@ -79,7 +79,7 @@ export function SystemScreen({ page }: { page: PageId }) {
   const revoke=useServerFn(revokePanelSession);
   const navigate=useNavigate();
   async function logout() {
-    try {await revoke();await supabase.auth.signOut();await navigate({to:'/auth'});}
+    try {await revoke();await supabase.auth.signOut();await navigate({to:'/adm'});}
     catch {toast.error('Não foi possível sair. Tente novamente.');}
   }
   return (
@@ -831,6 +831,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           orders={orders}
           products={products}
           monthlyCashflow={cashflow}
+          now={themeClock}
           onNavigate={navigateToPage}
         />
       ),

@@ -23,6 +23,7 @@ import {
 } from "../types";
 import { formatCurrency, formatDateBR } from "../utils/format";
 import { formatOrderItemsSummary, getEffectiveOrderStatus } from "../utils/orders";
+import { dashboardTotals } from "../utils/cashflow";
 
 interface DashboardPageProps {
   incomes: IncomeEntry[];
@@ -30,6 +31,7 @@ interface DashboardPageProps {
   orders: OrderItem[];
   products: ProductItem[];
   monthlyCashflow: MonthlyCashflowPoint[];
+  now: Date;
   onNavigate: (page: PageId) => void;
 }
 
@@ -39,20 +41,11 @@ export function DashboardPage({
   orders,
   products,
   monthlyCashflow,
+  now,
   onNavigate,
 }: DashboardPageProps) {
-  const monthIncomes = incomes
-    .filter((i) => i.date.startsWith("2026-12"))
-    .reduce((acc, i) => acc + i.amount, 0);
-  const monthExpenses = expenses
-    .filter((e) => e.date.startsWith("2026-12"))
-    .reduce((acc, e) => acc + e.amount, 0);
-
-  // Add base demonstrative monthly balance + live demo entries
-  const totalIncomesMonth = 5902 + monthIncomes; // ~8.420 base demo
-  const totalExpensesMonth = 1471.2 + monthExpenses; // ~3.640 base demo
-  const monthResult = totalIncomesMonth - totalExpensesMonth;
-  const currentBalance = 14860.4 + (monthIncomes - 2518) - (monthExpenses - 2168.8);
+  const { totalIncomesMonth, totalExpensesMonth, monthResult, currentBalance } = dashboardTotals(incomes, expenses, now);
+  const monthName = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' }).format(now);
 
   const activeOrders = orders.filter((o) => o.status !== "Concluído");
   const overdueOrders = orders.filter((o) => getEffectiveOrderStatus(o) === "Atrasado");
@@ -95,8 +88,6 @@ export function DashboardPage({
             label="Saldo atual"
             value={formatCurrency(currentBalance)}
             icon={Wallet}
-            variationText="+14,2% vs. mês anterior"
-            variationTone="positive"
             iconColorClass="text-blue-600 bg-blue-50"
             compactMobile
             onClick={() => onNavigate("financeiro-visao-geral")}
@@ -105,8 +96,6 @@ export function DashboardPage({
             label="Total de entradas do mês"
             value={formatCurrency(totalIncomesMonth)}
             icon={ArrowUpRight}
-            variationText="+17,1% vs. mês anterior"
-            variationTone="positive"
             iconColorClass="text-emerald-700 bg-emerald-50"
             compactMobile
             onClick={() => onNavigate("financeiro-entradas")}
@@ -115,8 +104,6 @@ export function DashboardPage({
             label="Total de saídas do mês"
             value={formatCurrency(totalExpensesMonth)}
             icon={ArrowDownLeft}
-            variationText="+7,6% vs. mês anterior"
-            variationTone="neutral"
             iconColorClass="text-rose-600 bg-rose-50"
             compactMobile
             onClick={() => onNavigate("financeiro-saidas")}
@@ -185,22 +172,14 @@ export function DashboardPage({
         <div className="surface-card rounded-xl border p-5 flex flex-col justify-between">
           <div>
             <h2 className="text-base font-semibold text-slate-900">Desempenho financeiro</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Indicadores resumidos de dezembro</p>
+            <p className="text-xs text-slate-500 mt-0.5">Indicadores resumidos de {monthName}</p>
 
             <div className="mt-5 space-y-4">
-              <div>
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="text-slate-600">Meta de receita mensal</span>
-                  <span className="font-mono tabular-nums font-medium text-slate-900">
-                    {Math.min(100, Math.round((totalIncomesMonth / 10000) * 100))}% de R$ 10.000
-                  </span>
-                </div>
-                <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden shadow-[inset_0_1px_2px_rgba(15,23,42,0.08)]">
-                  <div
-                    className="h-full bg-gradient-to-r from-blue-600 to-blue-500 rounded-full shadow-[0_1px_2px_rgba(37,99,235,0.3)]"
-                    style={{ width: `${Math.min(100, (totalIncomesMonth / 10000) * 100)}%` }}
-                  />
-                </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">Receita recebida no mês</span>
+                <span className="text-sm font-mono tabular-nums font-semibold text-foreground">
+                  {formatCurrency(totalIncomesMonth)}
+                </span>
               </div>
 
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
@@ -258,6 +237,7 @@ export function DashboardPage({
             </Button>
           </div>
           <div className="divide-y divide-slate-100">
+            {recentMovements.length === 0 && <p className="text-sm text-muted-foreground py-6 text-center">Nenhuma movimentação registrada.</p>}
             {recentMovements.map((m) => (
               <div
                 key={m.id}
@@ -297,6 +277,7 @@ export function DashboardPage({
             </Button>
           </div>
           <div className="divide-y divide-slate-100">
+            {recentOrders.length === 0 && <p className="text-sm text-muted-foreground py-6 text-center">Nenhum pedido registrado.</p>}
             {recentOrders.map((order) => (
               <div
                 key={order.id}

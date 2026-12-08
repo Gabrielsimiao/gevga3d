@@ -8,9 +8,9 @@ export const Route=createFileRoute('/_authenticated')({
   ssr:false,
   beforeLoad:async()=>{
     const {data,error}=await supabase.auth.getUser();
-    if(error || !data.user) throw redirect({to:'/auth'});
+    if(error || !data.user) throw redirect({to:'/adm'});
     const {data:verified,error:verifyError}=await supabase.rpc('panel_session_verified');
-    if(verifyError || !verified) throw redirect({to:'/auth'});
+    if(verifyError || !verified) throw redirect({to:'/adm'});
     return {panelUserId:data.user.id};
   },
   loader:({context})=>context.queryClient.ensureQueryData(workspaceQuery(context.panelUserId)),

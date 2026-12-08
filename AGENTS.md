@@ -35,6 +35,7 @@ use the editor.
 
 - Keep original screen implementations under `src/features/gevga/screens` and route ownership in TanStack leaf files; this preserves the source experience without importing its Vite bootstrap or page switcher.
 - Mount the shared workspace provider in the root layout; authenticated Query loaders hydrate it and transactional, revision-checked diffs persist explicit edits without seeding demo records.
+- Compute dashboard financial indicators through the shared cashflow utility using paid records and the workspace clock; this keeps indicators aligned with the chart without fabricated base balances.
 - Store source photos as Lovable asset pointers and use their CDN URLs; source-only `/src/assets` URLs do not survive publication.
 - Preserve the imported appearance system and its source-compatible Button variant; migration should not redesign the original controls.
 - Protect panel leaves under the pathless authenticated layout while preserving their public URL paths; server functions and RLS both require the owner and a server-issued approval for the current Supabase session.

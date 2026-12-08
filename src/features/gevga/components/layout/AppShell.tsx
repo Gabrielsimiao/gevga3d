@@ -265,7 +265,6 @@ export function AppShell({
               <span className="truncate">Ir para o site (/)</span>
             </Button>
           )}
-          <p className="px-3 text-xs text-slate-400">Modo demonstração · Dados fictícios</p>
         </div>
       </aside>
 

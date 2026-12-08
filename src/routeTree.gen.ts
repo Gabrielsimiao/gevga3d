@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AdmRouteImport } from './routes/adm'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedSistemaRouteImport } from './routes/_authenticated.sistema'
 import { Route as AuthenticatedSistemaCalculadoraRouteImport } from './routes/_authenticated.sistema-calculadora'
@@ -31,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdmRoute = AdmRouteImport.update({
+  id: '/adm',
+  path: '/adm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -106,6 +112,7 @@ const AuthenticatedSistemaRelatoriosRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/adm': typeof AdmRoute
   '/auth': typeof AuthRoute
   '/sistema': typeof AuthenticatedSistemaRoute
   '/sistema-calculadora': typeof AuthenticatedSistemaCalculadoraRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/adm': typeof AdmRoute
   '/auth': typeof AuthRoute
   '/sistema': typeof AuthenticatedSistemaRoute
   '/sistema-calculadora': typeof AuthenticatedSistemaCalculadoraRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/adm': typeof AdmRoute
   '/auth': typeof AuthRoute
   '/_authenticated/sistema': typeof AuthenticatedSistemaRoute
   '/_authenticated/sistema-calculadora': typeof AuthenticatedSistemaCalculadoraRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/adm'
     | '/auth'
     | '/sistema'
     | '/sistema-calculadora'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/adm'
     | '/auth'
     | '/sistema'
     | '/sistema-calculadora'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/adm'
     | '/auth'
     | '/_authenticated/sistema'
     | '/_authenticated/sistema-calculadora'
@@ -203,6 +215,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AdmRoute: typeof AdmRoute
   AuthRoute: typeof AuthRoute
 }
 
@@ -220,6 +233,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/adm': {
+      id: '/adm'
+      path: '/adm'
+      fullPath: '/adm'
+      preLoaderRoute: typeof AdmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -348,6 +368,7 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AdmRoute: AdmRoute,
   AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
