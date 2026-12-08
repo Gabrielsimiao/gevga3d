@@ -1,20 +1,9 @@
 import { optionalField, omitFields } from "@/features/gevga/utils/optional";
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from "react";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { AppShell, PAGE_META } from "./components/layout/AppShell";
 import { ConfettiBurst, MoneyConfettiOverlay } from "./components/ui/MoneyConfettiOverlay";
-import {
-  INITIAL_CUSTOMERS,
-  INITIAL_EXPENSES,
-  INITIAL_INCOMES,
-  INITIAL_MATERIALS,
-  INITIAL_MONTHLY_CASHFLOW,
-  INITIAL_ORDERS,
-  INITIAL_PRODUCTS,
-  INITIAL_REGISTERED_EXPENSES,
-  INITIAL_SETTINGS,
-  INITIAL_SUPPLIERS,
-} from "./data/mockData";
+import { INITIAL_SETTINGS } from "./data/mockData";
 import { DashboardPage } from "./screens/DashboardPage";
 import { FinanceOverviewPage } from "./screens/FinanceOverviewPage";
 import { FinanceIncomesPage } from "./screens/FinanceIncomesPage";
@@ -30,8 +19,6 @@ import { AppRoute, getPathForPage, parsePathname } from "./utils/routing";
 import { getTodayISO } from "./utils/format";
 import {
   applyAppearanceToDocument,
-  getSystemPrefersDark,
-  loadSavedAppearance,
   resolveTheme,
   saveAppearance,
 } from "./utils/appearance";
@@ -59,7 +46,23 @@ import {
   SupplierItem,
 } from "./types";
 
+import { useServerFn } from '@tanstack/react-start';
+import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { LogOut } from 'lucide-react';
+import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
+import { saveWorkspace } from './workspace.functions';
+import { revokePanelSession } from './login.functions';
+import { storefrontQuery } from './queries';
+import { createWorkspaceEncoder, decodeWorkspace, decodeRow, diffSnapshots, publicProduct, emptySnapshot, WORKSPACE_TABLES, type DbSnapshot, type WorkspaceState } from './persistence';
+import { monthlyCashflow } from './utils/cashflow';
+
 interface WorkspaceValue {
+  ready: boolean;
+  readyUserId: string;
+  saving: boolean;
+  loadData: (data: {rows: DbSnapshot; revision:number;userId:string}) => void;
   views: Record<PageId, React.ReactNode>;
   storefront: React.ReactNode;
   shell: Omit<React.ComponentProps<typeof AppShell>, "children" | "activePage">;
@@ -73,42 +76,121 @@ export function useWorkspace() {
 }
 export function SystemScreen({ page }: { page: PageId }) {
   const workspace = useWorkspace();
+  const revoke=useServerFn(revokePanelSession);
+  const navigate=useNavigate();
+  async function logout() {
+    try {await revoke();await supabase.auth.signOut();await navigate({to:'/auth'});}
+    catch {toast.error('Não foi possível sair. Tente novamente.');}
+  }
   return (
     <>
       <MoneyConfettiOverlay burst={workspace.burst} />
       <AppShell activePage={page} {...workspace.shell}>
-        {workspace.views[page]}
+        <div className="flex items-center justify-end gap-3 mb-3">
+          <span role="status" className="text-xs text-muted-foreground">{workspace.saving?'Salvando…':''}</span>
+          <Button variant="ghost" size="sm" disabled={workspace.saving} onClick={()=>void logout()}><LogOut/>Sair</Button>
+        </div>
+        <fieldset disabled={workspace.saving} className="min-w-0">{workspace.views[page]}</fieldset>
       </AppShell>
     </>
   );
 }
 export function StorefrontScreen() {
-  return useWorkspace().storefront;
+  const {data}=useSuspenseQuery(storefrontQuery);
+  const defaultTheme=INITIAL_SITE_THEMES.find(t=>t.isDefault) ?? INITIAL_SITE_THEMES[0];
+  if(!defaultTheme) throw new Error('Tema padrão ausente.');
+  const decoded=data.settings?.['id'] ? decodeRow(data.settings) : null;
+  const theme=decoded ? {...defaultTheme,...decoded} as SiteTheme : defaultTheme;
+  return <PublicSitePlaceholder brandName={String(data.settings?.['display_brand_name'] ?? INITIAL_SETTINGS.displayBrandName)} siteTheme={theme} products={data.products.map(publicProduct)}/>;
 }
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
-  // Demo state (in-memory only, structured for future Supabase integration)
-  const [incomes, setIncomes] = useState<IncomeEntry[]>(INITIAL_INCOMES);
-  const [expenses, setExpenses] = useState<ExpenseEntry[]>(INITIAL_EXPENSES);
+  // The provider keeps screen state alive; authenticated loaders hydrate it from Supabase.
+  const [incomes, setIncomes] = useState<IncomeEntry[]>([]);
+  const [expenses, setExpenses] = useState<ExpenseEntry[]>([]);
   const [registeredExpenses, setRegisteredExpenses] = useState<RegisteredExpense[]>(
-    INITIAL_REGISTERED_EXPENSES,
+    [],
   );
-  const [materials, setMaterials] = useState<MaterialItem[]>(INITIAL_MATERIALS);
-  const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS);
-  const [suppliers, setSuppliers] = useState<SupplierItem[]>(INITIAL_SUPPLIERS);
-  const [customers, setCustomers] = useState<CustomerItem[]>(INITIAL_CUSTOMERS);
-  const [orders, setOrders] = useState<OrderItem[]>(INITIAL_ORDERS);
+  const [materials, setMaterials] = useState<MaterialItem[]>([]);
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [suppliers, setSuppliers] = useState<SupplierItem[]>([]);
+  const [customers, setCustomers] = useState<CustomerItem[]>([]);
+  const [orders, setOrders] = useState<OrderItem[]>([]);
   const [settings, setSettings] = useState<BusinessSettings>(() => ({
     ...INITIAL_SETTINGS,
   }));
   const [systemPrefersDark, setSystemPrefersDark] = useState(false);
-  useEffect(() => {
-    setSettings((prev) => ({ ...prev, ...loadSavedAppearance() }));
-  }, []);
+
   const [siteThemes, setSiteThemes] = useState<SiteTheme[]>(INITIAL_SITE_THEMES);
   const [manualSiteThemeId, setManualSiteThemeId] = useState<string>("default");
   const [themeClock, setThemeClock] = useState<Date>(() => new Date());
   const [confettiBurst, setConfettiBurst] = useState<ConfettiBurst | null>(null);
+  const [readyUserId,setReadyUserId]=useState('');
+  const [saving,setSaving]=useState(false);
+  const encoder=useRef(createWorkspaceEncoder());
+  const baseline=useRef<DbSnapshot|null>(null);
+  const confirmed=useRef<WorkspaceState|null>(null);
+  const revision=useRef(0);
+  const loadedSettings=useRef(false);
+  const loadedThemes=useRef(false);
+  const savingRef=useRef(false);
+  const save=useServerFn(saveWorkspace);
+  const queryClient=useQueryClient();
+  const router=useRouter();
+  const applyState=useCallback((state:WorkspaceState)=>{
+    setSuppliers(state.suppliers);setCustomers(state.customers);setMaterials(state.materials);setProducts(state.products);
+    setRegisteredExpenses(state.registeredExpenses);setOrders(state.orders);setIncomes(state.incomes);setExpenses(state.expenses);
+    setSettings(state.settings);setSiteThemes(state.siteThemes);setManualSiteThemeId(state.manualSiteThemeId);
+  },[]);
+  const loadData=useCallback((data:{rows:DbSnapshot;revision:number;userId:string})=>{
+    if(savingRef.current) return;
+    const state=decodeWorkspace(data.rows);
+    encoder.current=createWorkspaceEncoder();
+    baseline.current=encoder.current(state,data.userId);confirmed.current=state;revision.current=data.revision;
+    loadedSettings.current=data.rows.business_settings.length>0;loadedThemes.current=data.rows.site_themes.length>0;
+    applyState(state);setReadyUserId(data.userId);
+  },[applyState]);
+  useEffect(()=>{
+    const {data:{subscription}}=supabase.auth.onAuthStateChange(event=>{
+      if(event!=='SIGNED_IN' && event!=='SIGNED_OUT' && event!=='USER_UPDATED') return;
+      if(event==='SIGNED_OUT') {
+        baseline.current=null;confirmed.current=null;setReadyUserId('');
+        applyState(decodeWorkspace(emptySnapshot()));
+        queryClient.removeQueries({queryKey:['workspace']});
+      } else void queryClient.invalidateQueries({queryKey:['workspace']});
+      void router.invalidate();
+    });
+    return ()=>subscription.unsubscribe();
+  },[applyState,queryClient,router]);
+  const currentState:WorkspaceState={suppliers,customers,materials,products,registeredExpenses,orders,incomes,expenses,settings,siteThemes,manualSiteThemeId};
+  useEffect(()=>{
+    if(!readyUserId || !baseline.current || savingRef.current) return;
+    const snapshot=encoder.current(currentState,readyUserId);
+    const changes=diffSnapshots(baseline.current,snapshot);
+    if(!Object.keys(changes).length) return;
+    // Default configuration is saved with the first explicit user change, never during initial loading.
+    if(!loadedSettings.current) changes['business_settings']={upsert:snapshot.business_settings,delete:[]};
+    if(!loadedThemes.current) changes['site_themes']={upsert:snapshot.site_themes,delete:[]};
+    const timer=window.setTimeout(()=>{
+      savingRef.current=true;setSaving(true);
+      void save({data:{revision:revision.current,changes}}).then(result=>{
+        baseline.current=snapshot;confirmed.current=currentState;revision.current=result.revision;
+        loadedSettings.current=true;loadedThemes.current=true;
+        const cachedRows=emptySnapshot();
+        for(const table of WORKSPACE_TABLES) cachedRows[table]=snapshot[table].map(row=>({...row,user_id:readyUserId}));
+        const cachedSettings=cachedRows.business_settings[0];
+        if(cachedSettings) cachedSettings['revision']=result.revision;
+        queryClient.setQueryData(['workspace',readyUserId],{rows:cachedRows,revision:result.revision,userId:readyUserId});
+        void queryClient.invalidateQueries({queryKey:['storefront']});
+        toast.success('Alterações salvas.');
+      }).catch(error=>{
+        if(confirmed.current) applyState(confirmed.current);
+        toast.error(error instanceof Error?error.message:'Não foi possível salvar.');
+      }).finally(()=>{savingRef.current=false;setSaving(false);});
+    },100);
+    return ()=>window.clearTimeout(timer);
+  },[incomes,expenses,registeredExpenses,materials,products,suppliers,customers,orders,settings,siteThemes,manualSiteThemeId,readyUserId,saving,save,queryClient,applyState]);
+
 
   // Track device color-scheme changes when theme === 'auto'
   useEffect(() => {
@@ -218,7 +300,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   };
 
   const handleAddIncome = (entry: Omit<IncomeEntry, "id">, origin?: { x: number; y: number }) => {
-    setIncomes((prev) => [{ ...entry, id: `inc-${Date.now()}` }, ...prev]);
+    setIncomes((prev) => [{ ...entry, id: crypto.randomUUID() }, ...prev]);
     if (entry.isPaid) {
       celebratePayment("income", origin);
     } else {
@@ -264,7 +346,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   };
 
   const handleAddExpense = (entry: Omit<ExpenseEntry, "id">, origin?: { x: number; y: number }) => {
-    setExpenses((prev) => [{ ...entry, id: `exp-${Date.now()}` }, ...prev]);
+    setExpenses((prev) => [{ ...entry, id: crypto.randomUUID() }, ...prev]);
     if (entry.isPaid) {
       celebratePayment("expense", origin);
     } else {
@@ -363,7 +445,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     }
     const created: RegisteredExpense = {
       ...data,
-      id: `reg-${Date.now()}`,
+      id: crypto.randomUUID(),
       history: [],
     };
     setRegisteredExpenses((prev) => [created, ...prev]);
@@ -375,7 +457,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     payment: Omit<RegisteredExpensePayment, "id">,
     updatedReferenceAmount?: number,
   ) => {
-    const entryId = `exp-${Date.now()}`;
+    const entryId = crypto.randomUUID();
     let expenseName = "";
     let expenseCategory = "";
     let expenseSupplierId = payment.supplierId;
@@ -470,7 +552,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
     const created: SupplierItem = {
       ...data,
-      id: `sup-${Date.now()}`,
+      id: crypto.randomUUID(),
       createdAt: getTodayISO(),
     };
     setSuppliers((prev) => [created, ...prev]);
@@ -526,10 +608,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const handleAddMaterial = (mat: Omit<MaterialItem, "id" | "purchaseHistory">) => {
     const newMat: MaterialItem = {
       ...mat,
-      id: `mat-${Date.now()}`,
+      id: crypto.randomUUID(),
       purchaseHistory: [
         {
-          id: `mp-${Date.now()}`,
+          id: crypto.randomUUID(),
           date: getTodayISO(),
           unitPrice: mat.purchasePrice,
           quantityRolls: Math.max(
@@ -546,7 +628,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   };
 
   const handleAddProduct = (prod: Omit<ProductItem, "id">) => {
-    setProducts((prev) => [{ ...prod, id: `prod-${Date.now()}` }, ...prev]);
+    setProducts((prev) => [{ ...prod, id: crypto.randomUUID() }, ...prev]);
     triggerSaveConfetti();
   };
 
@@ -616,7 +698,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
     const created: CustomerItem = {
       ...data,
-      id: `cust-${Date.now()}`,
+      id: crypto.randomUUID(),
       createdAt: getTodayISO(),
     };
     setCustomers((prev) => [created, ...prev]);
@@ -632,7 +714,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     setOrders((prev) => [
       {
         ...order,
-        id: `ord-${Date.now()}`,
+        id: crypto.randomUUID(),
         orderNumber: `#${highestNum + 1}`,
       },
       ...prev,
@@ -724,8 +806,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   };
 
   const resolvedSiteTheme = resolveEffectiveSiteTheme(siteThemes, manualSiteThemeId, themeClock);
+  const cashflow=monthlyCashflow(incomes,expenses,themeClock);
 
   const value: WorkspaceValue = {
+    ready:!!readyUserId, readyUserId, saving, loadData,
     storefront: (
       <PublicSitePlaceholder
         brandName={settings.displayBrandName}
@@ -746,7 +830,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           expenses={expenses}
           orders={orders}
           products={products}
-          monthlyCashflow={INITIAL_MONTHLY_CASHFLOW}
+          monthlyCashflow={cashflow}
           onNavigate={navigateToPage}
         />
       ),
@@ -754,7 +838,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         <FinanceOverviewPage
           incomes={incomes}
           expenses={expenses}
-          monthlyCashflow={INITIAL_MONTHLY_CASHFLOW}
+          monthlyCashflow={cashflow}
           incomeCategories={settings.incomeCategories}
           expenseCategories={settings.expenseCategories}
           onNavigate={navigateToPage}
@@ -837,7 +921,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       ),
       relatorios: (
         <ReportsPage
-          monthlyCashflow={INITIAL_MONTHLY_CASHFLOW}
+          monthlyCashflow={cashflow}
           registeredExpenses={registeredExpenses}
           products={products}
         />

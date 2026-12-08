@@ -22,6 +22,9 @@ import { ActiveStatusLabel } from "../components/ui/StatusText";
 import { CategoryManagerModal, getCategoryColor } from "../components/finance/CategoryManagerModal";
 import { CategoryItem, ProductItem, ProductStatus } from "../types";
 import { formatCurrency } from "../utils/format";
+import { useServerFn } from '@tanstack/react-start';
+import { supabase } from '@/integrations/supabase/client';
+import { canUploadPublicImage } from '../workspace.functions';
 
 type StorefrontVisibilityFilter = "todos" | "vitrine-ativos" | "vitrine-ocultos";
 
@@ -81,6 +84,8 @@ export function ProductsPage({
   const [status, setStatus] = useState<ProductStatus>("Ativo");
   const [visibleInStorefront, setVisibleInStorefront] = useState(true);
   const [formError, setFormError] = useState("");
+  const [uploading,setUploading]=useState(false);
+  const checkImageUpload=useServerFn(canUploadPublicImage);
 
   // Close dropdown on outside click or Escape
   useEffect(() => {
@@ -170,21 +175,28 @@ export function ProductsPage({
     setFormModalOpen(true);
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setImageUrl(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
     e.target.value = "";
+    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type) || file.size>10*1024*1024) {
+      setFormError('Escolha uma foto JPG, PNG, WebP ou GIF de até 10 MB.');return;
+    }
+    setUploading(true);setFormError('');
+    try {
+      const {userId}=await checkImageUpload();
+      const extension=file.type.split('/')[1] ?? 'jpg';
+      const path=`${userId}/${crypto.randomUUID()}.${extension}`;
+      const {error}=await supabase.storage.from('product-images').upload(path,file,{contentType:file.type,upsert:false});
+      if(error) throw new Error('Não foi possível enviar a foto.');
+      setImageUrl(supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl);
+    } catch(error) {setFormError(error instanceof Error?error.message:'Não foi possível enviar a foto.');}
+    finally {setUploading(false);}
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if(uploading) return;
     if (!name.trim()) {
       setFormError("Informe o nome do produto.");
       return;
@@ -863,7 +875,8 @@ export function ProductsPage({
                     <span>Escolher imagem</span>
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      disabled={uploading}
                       onChange={handleImageFileChange}
                       className="hidden"
                     />
@@ -985,9 +998,10 @@ export function ProductsPage({
               variant="migration"
               size="migration"
               type="submit"
+              disabled={uploading}
               className="min-h-[44px] px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium cursor-pointer"
             >
-              {editingProduct ? "Salvar alterações" : "Cadastrar produto"}
+              {uploading?'Enviando foto…':editingProduct ? "Salvar alterações" : "Cadastrar produto"}
             </Button>
           </div>
         </form>

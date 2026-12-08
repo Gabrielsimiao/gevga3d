@@ -10,128 +10,152 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SistemaRouteImport } from './routes/sistema'
-import { Route as SistemaCalculadoraRouteImport } from './routes/sistema-calculadora'
-import { Route as SistemaConfiguracoesRouteImport } from './routes/sistema-configuracoes'
-import { Route as SistemaDashboardRouteImport } from './routes/sistema-dashboard'
-import { Route as SistemaFinanceiroEntradasRouteImport } from './routes/sistema-financeiro-entradas'
-import { Route as SistemaFinanceiroSaidasRouteImport } from './routes/sistema-financeiro-saidas'
-import { Route as SistemaFinanceiroVisaoGeralRouteImport } from './routes/sistema-financeiro-visao-geral'
-import { Route as SistemaMateriaisRouteImport } from './routes/sistema-materiais'
-import { Route as SistemaPedidosRouteImport } from './routes/sistema-pedidos'
-import { Route as SistemaProdutosRouteImport } from './routes/sistema-produtos'
-import { Route as SistemaRelatoriosRouteImport } from './routes/sistema-relatorios'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedSistemaRouteImport } from './routes/_authenticated.sistema'
+import { Route as AuthenticatedSistemaCalculadoraRouteImport } from './routes/_authenticated.sistema-calculadora'
+import { Route as AuthenticatedSistemaConfiguracoesRouteImport } from './routes/_authenticated.sistema-configuracoes'
+import { Route as AuthenticatedSistemaDashboardRouteImport } from './routes/_authenticated.sistema-dashboard'
+import { Route as AuthenticatedSistemaFinanceiroEntradasRouteImport } from './routes/_authenticated.sistema-financeiro-entradas'
+import { Route as AuthenticatedSistemaFinanceiroSaidasRouteImport } from './routes/_authenticated.sistema-financeiro-saidas'
+import { Route as AuthenticatedSistemaFinanceiroVisaoGeralRouteImport } from './routes/_authenticated.sistema-financeiro-visao-geral'
+import { Route as AuthenticatedSistemaMateriaisRouteImport } from './routes/_authenticated.sistema-materiais'
+import { Route as AuthenticatedSistemaPedidosRouteImport } from './routes/_authenticated.sistema-pedidos'
+import { Route as AuthenticatedSistemaProdutosRouteImport } from './routes/_authenticated.sistema-produtos'
+import { Route as AuthenticatedSistemaRelatoriosRouteImport } from './routes/_authenticated.sistema-relatorios'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SistemaRoute = SistemaRouteImport.update({
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedSistemaRoute = AuthenticatedSistemaRouteImport.update({
   id: '/sistema',
   path: '/sistema',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
-const SistemaCalculadoraRoute = SistemaCalculadoraRouteImport.update({
-  id: '/sistema-calculadora',
-  path: '/sistema-calculadora',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SistemaConfiguracoesRoute = SistemaConfiguracoesRouteImport.update({
-  id: '/sistema-configuracoes',
-  path: '/sistema-configuracoes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SistemaDashboardRoute = SistemaDashboardRouteImport.update({
-  id: '/sistema-dashboard',
-  path: '/sistema-dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SistemaFinanceiroEntradasRoute =
-  SistemaFinanceiroEntradasRouteImport.update({
+const AuthenticatedSistemaCalculadoraRoute =
+  AuthenticatedSistemaCalculadoraRouteImport.update({
+    id: '/sistema-calculadora',
+    path: '/sistema-calculadora',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSistemaConfiguracoesRoute =
+  AuthenticatedSistemaConfiguracoesRouteImport.update({
+    id: '/sistema-configuracoes',
+    path: '/sistema-configuracoes',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSistemaDashboardRoute =
+  AuthenticatedSistemaDashboardRouteImport.update({
+    id: '/sistema-dashboard',
+    path: '/sistema-dashboard',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSistemaFinanceiroEntradasRoute =
+  AuthenticatedSistemaFinanceiroEntradasRouteImport.update({
     id: '/sistema-financeiro-entradas',
     path: '/sistema-financeiro-entradas',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
-const SistemaFinanceiroSaidasRoute = SistemaFinanceiroSaidasRouteImport.update({
-  id: '/sistema-financeiro-saidas',
-  path: '/sistema-financeiro-saidas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SistemaFinanceiroVisaoGeralRoute =
-  SistemaFinanceiroVisaoGeralRouteImport.update({
+const AuthenticatedSistemaFinanceiroSaidasRoute =
+  AuthenticatedSistemaFinanceiroSaidasRouteImport.update({
+    id: '/sistema-financeiro-saidas',
+    path: '/sistema-financeiro-saidas',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSistemaFinanceiroVisaoGeralRoute =
+  AuthenticatedSistemaFinanceiroVisaoGeralRouteImport.update({
     id: '/sistema-financeiro-visao-geral',
     path: '/sistema-financeiro-visao-geral',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
-const SistemaMateriaisRoute = SistemaMateriaisRouteImport.update({
-  id: '/sistema-materiais',
-  path: '/sistema-materiais',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SistemaPedidosRoute = SistemaPedidosRouteImport.update({
-  id: '/sistema-pedidos',
-  path: '/sistema-pedidos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SistemaProdutosRoute = SistemaProdutosRouteImport.update({
-  id: '/sistema-produtos',
-  path: '/sistema-produtos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SistemaRelatoriosRoute = SistemaRelatoriosRouteImport.update({
-  id: '/sistema-relatorios',
-  path: '/sistema-relatorios',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const AuthenticatedSistemaMateriaisRoute =
+  AuthenticatedSistemaMateriaisRouteImport.update({
+    id: '/sistema-materiais',
+    path: '/sistema-materiais',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSistemaPedidosRoute =
+  AuthenticatedSistemaPedidosRouteImport.update({
+    id: '/sistema-pedidos',
+    path: '/sistema-pedidos',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSistemaProdutosRoute =
+  AuthenticatedSistemaProdutosRouteImport.update({
+    id: '/sistema-produtos',
+    path: '/sistema-produtos',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSistemaRelatoriosRoute =
+  AuthenticatedSistemaRelatoriosRouteImport.update({
+    id: '/sistema-relatorios',
+    path: '/sistema-relatorios',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/sistema': typeof SistemaRoute
-  '/sistema-calculadora': typeof SistemaCalculadoraRoute
-  '/sistema-configuracoes': typeof SistemaConfiguracoesRoute
-  '/sistema-dashboard': typeof SistemaDashboardRoute
-  '/sistema-financeiro-entradas': typeof SistemaFinanceiroEntradasRoute
-  '/sistema-financeiro-saidas': typeof SistemaFinanceiroSaidasRoute
-  '/sistema-financeiro-visao-geral': typeof SistemaFinanceiroVisaoGeralRoute
-  '/sistema-materiais': typeof SistemaMateriaisRoute
-  '/sistema-pedidos': typeof SistemaPedidosRoute
-  '/sistema-produtos': typeof SistemaProdutosRoute
-  '/sistema-relatorios': typeof SistemaRelatoriosRoute
+  '/auth': typeof AuthRoute
+  '/sistema': typeof AuthenticatedSistemaRoute
+  '/sistema-calculadora': typeof AuthenticatedSistemaCalculadoraRoute
+  '/sistema-configuracoes': typeof AuthenticatedSistemaConfiguracoesRoute
+  '/sistema-dashboard': typeof AuthenticatedSistemaDashboardRoute
+  '/sistema-financeiro-entradas': typeof AuthenticatedSistemaFinanceiroEntradasRoute
+  '/sistema-financeiro-saidas': typeof AuthenticatedSistemaFinanceiroSaidasRoute
+  '/sistema-financeiro-visao-geral': typeof AuthenticatedSistemaFinanceiroVisaoGeralRoute
+  '/sistema-materiais': typeof AuthenticatedSistemaMateriaisRoute
+  '/sistema-pedidos': typeof AuthenticatedSistemaPedidosRoute
+  '/sistema-produtos': typeof AuthenticatedSistemaProdutosRoute
+  '/sistema-relatorios': typeof AuthenticatedSistemaRelatoriosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/sistema': typeof SistemaRoute
-  '/sistema-calculadora': typeof SistemaCalculadoraRoute
-  '/sistema-configuracoes': typeof SistemaConfiguracoesRoute
-  '/sistema-dashboard': typeof SistemaDashboardRoute
-  '/sistema-financeiro-entradas': typeof SistemaFinanceiroEntradasRoute
-  '/sistema-financeiro-saidas': typeof SistemaFinanceiroSaidasRoute
-  '/sistema-financeiro-visao-geral': typeof SistemaFinanceiroVisaoGeralRoute
-  '/sistema-materiais': typeof SistemaMateriaisRoute
-  '/sistema-pedidos': typeof SistemaPedidosRoute
-  '/sistema-produtos': typeof SistemaProdutosRoute
-  '/sistema-relatorios': typeof SistemaRelatoriosRoute
+  '/auth': typeof AuthRoute
+  '/sistema': typeof AuthenticatedSistemaRoute
+  '/sistema-calculadora': typeof AuthenticatedSistemaCalculadoraRoute
+  '/sistema-configuracoes': typeof AuthenticatedSistemaConfiguracoesRoute
+  '/sistema-dashboard': typeof AuthenticatedSistemaDashboardRoute
+  '/sistema-financeiro-entradas': typeof AuthenticatedSistemaFinanceiroEntradasRoute
+  '/sistema-financeiro-saidas': typeof AuthenticatedSistemaFinanceiroSaidasRoute
+  '/sistema-financeiro-visao-geral': typeof AuthenticatedSistemaFinanceiroVisaoGeralRoute
+  '/sistema-materiais': typeof AuthenticatedSistemaMateriaisRoute
+  '/sistema-pedidos': typeof AuthenticatedSistemaPedidosRoute
+  '/sistema-produtos': typeof AuthenticatedSistemaProdutosRoute
+  '/sistema-relatorios': typeof AuthenticatedSistemaRelatoriosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/sistema': typeof SistemaRoute
-  '/sistema-calculadora': typeof SistemaCalculadoraRoute
-  '/sistema-configuracoes': typeof SistemaConfiguracoesRoute
-  '/sistema-dashboard': typeof SistemaDashboardRoute
-  '/sistema-financeiro-entradas': typeof SistemaFinanceiroEntradasRoute
-  '/sistema-financeiro-saidas': typeof SistemaFinanceiroSaidasRoute
-  '/sistema-financeiro-visao-geral': typeof SistemaFinanceiroVisaoGeralRoute
-  '/sistema-materiais': typeof SistemaMateriaisRoute
-  '/sistema-pedidos': typeof SistemaPedidosRoute
-  '/sistema-produtos': typeof SistemaProdutosRoute
-  '/sistema-relatorios': typeof SistemaRelatoriosRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/sistema': typeof AuthenticatedSistemaRoute
+  '/_authenticated/sistema-calculadora': typeof AuthenticatedSistemaCalculadoraRoute
+  '/_authenticated/sistema-configuracoes': typeof AuthenticatedSistemaConfiguracoesRoute
+  '/_authenticated/sistema-dashboard': typeof AuthenticatedSistemaDashboardRoute
+  '/_authenticated/sistema-financeiro-entradas': typeof AuthenticatedSistemaFinanceiroEntradasRoute
+  '/_authenticated/sistema-financeiro-saidas': typeof AuthenticatedSistemaFinanceiroSaidasRoute
+  '/_authenticated/sistema-financeiro-visao-geral': typeof AuthenticatedSistemaFinanceiroVisaoGeralRoute
+  '/_authenticated/sistema-materiais': typeof AuthenticatedSistemaMateriaisRoute
+  '/_authenticated/sistema-pedidos': typeof AuthenticatedSistemaPedidosRoute
+  '/_authenticated/sistema-produtos': typeof AuthenticatedSistemaProdutosRoute
+  '/_authenticated/sistema-relatorios': typeof AuthenticatedSistemaRelatoriosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/sistema'
     | '/sistema-calculadora'
     | '/sistema-configuracoes'
@@ -146,6 +170,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/sistema'
     | '/sistema-calculadora'
     | '/sistema-configuracoes'
@@ -160,32 +185,25 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/sistema'
-    | '/sistema-calculadora'
-    | '/sistema-configuracoes'
-    | '/sistema-dashboard'
-    | '/sistema-financeiro-entradas'
-    | '/sistema-financeiro-saidas'
-    | '/sistema-financeiro-visao-geral'
-    | '/sistema-materiais'
-    | '/sistema-pedidos'
-    | '/sistema-produtos'
-    | '/sistema-relatorios'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/sistema'
+    | '/_authenticated/sistema-calculadora'
+    | '/_authenticated/sistema-configuracoes'
+    | '/_authenticated/sistema-dashboard'
+    | '/_authenticated/sistema-financeiro-entradas'
+    | '/_authenticated/sistema-financeiro-saidas'
+    | '/_authenticated/sistema-financeiro-visao-geral'
+    | '/_authenticated/sistema-materiais'
+    | '/_authenticated/sistema-pedidos'
+    | '/_authenticated/sistema-produtos'
+    | '/_authenticated/sistema-relatorios'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  SistemaRoute: typeof SistemaRoute
-  SistemaCalculadoraRoute: typeof SistemaCalculadoraRoute
-  SistemaConfiguracoesRoute: typeof SistemaConfiguracoesRoute
-  SistemaDashboardRoute: typeof SistemaDashboardRoute
-  SistemaFinanceiroEntradasRoute: typeof SistemaFinanceiroEntradasRoute
-  SistemaFinanceiroSaidasRoute: typeof SistemaFinanceiroSaidasRoute
-  SistemaFinanceiroVisaoGeralRoute: typeof SistemaFinanceiroVisaoGeralRoute
-  SistemaMateriaisRoute: typeof SistemaMateriaisRoute
-  SistemaPedidosRoute: typeof SistemaPedidosRoute
-  SistemaProdutosRoute: typeof SistemaProdutosRoute
-  SistemaRelatoriosRoute: typeof SistemaRelatoriosRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -197,99 +215,140 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sistema': {
-      id: '/sistema'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/sistema': {
+      id: '/_authenticated/sistema'
       path: '/sistema'
       fullPath: '/sistema'
-      preLoaderRoute: typeof SistemaRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/sistema-calculadora': {
-      id: '/sistema-calculadora'
+    '/_authenticated/sistema-calculadora': {
+      id: '/_authenticated/sistema-calculadora'
       path: '/sistema-calculadora'
       fullPath: '/sistema-calculadora'
-      preLoaderRoute: typeof SistemaCalculadoraRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaCalculadoraRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/sistema-configuracoes': {
-      id: '/sistema-configuracoes'
+    '/_authenticated/sistema-configuracoes': {
+      id: '/_authenticated/sistema-configuracoes'
       path: '/sistema-configuracoes'
       fullPath: '/sistema-configuracoes'
-      preLoaderRoute: typeof SistemaConfiguracoesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/sistema-dashboard': {
-      id: '/sistema-dashboard'
+    '/_authenticated/sistema-dashboard': {
+      id: '/_authenticated/sistema-dashboard'
       path: '/sistema-dashboard'
       fullPath: '/sistema-dashboard'
-      preLoaderRoute: typeof SistemaDashboardRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaDashboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/sistema-financeiro-entradas': {
-      id: '/sistema-financeiro-entradas'
+    '/_authenticated/sistema-financeiro-entradas': {
+      id: '/_authenticated/sistema-financeiro-entradas'
       path: '/sistema-financeiro-entradas'
       fullPath: '/sistema-financeiro-entradas'
-      preLoaderRoute: typeof SistemaFinanceiroEntradasRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaFinanceiroEntradasRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/sistema-financeiro-saidas': {
-      id: '/sistema-financeiro-saidas'
+    '/_authenticated/sistema-financeiro-saidas': {
+      id: '/_authenticated/sistema-financeiro-saidas'
       path: '/sistema-financeiro-saidas'
       fullPath: '/sistema-financeiro-saidas'
-      preLoaderRoute: typeof SistemaFinanceiroSaidasRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaFinanceiroSaidasRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/sistema-financeiro-visao-geral': {
-      id: '/sistema-financeiro-visao-geral'
+    '/_authenticated/sistema-financeiro-visao-geral': {
+      id: '/_authenticated/sistema-financeiro-visao-geral'
       path: '/sistema-financeiro-visao-geral'
       fullPath: '/sistema-financeiro-visao-geral'
-      preLoaderRoute: typeof SistemaFinanceiroVisaoGeralRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaFinanceiroVisaoGeralRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/sistema-materiais': {
-      id: '/sistema-materiais'
+    '/_authenticated/sistema-materiais': {
+      id: '/_authenticated/sistema-materiais'
       path: '/sistema-materiais'
       fullPath: '/sistema-materiais'
-      preLoaderRoute: typeof SistemaMateriaisRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaMateriaisRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/sistema-pedidos': {
-      id: '/sistema-pedidos'
+    '/_authenticated/sistema-pedidos': {
+      id: '/_authenticated/sistema-pedidos'
       path: '/sistema-pedidos'
       fullPath: '/sistema-pedidos'
-      preLoaderRoute: typeof SistemaPedidosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaPedidosRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/sistema-produtos': {
-      id: '/sistema-produtos'
+    '/_authenticated/sistema-produtos': {
+      id: '/_authenticated/sistema-produtos'
       path: '/sistema-produtos'
       fullPath: '/sistema-produtos'
-      preLoaderRoute: typeof SistemaProdutosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaProdutosRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/sistema-relatorios': {
-      id: '/sistema-relatorios'
+    '/_authenticated/sistema-relatorios': {
+      id: '/_authenticated/sistema-relatorios'
       path: '/sistema-relatorios'
       fullPath: '/sistema-relatorios'
-      preLoaderRoute: typeof SistemaRelatoriosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSistemaRelatoriosRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedSistemaRoute: typeof AuthenticatedSistemaRoute
+  AuthenticatedSistemaCalculadoraRoute: typeof AuthenticatedSistemaCalculadoraRoute
+  AuthenticatedSistemaConfiguracoesRoute: typeof AuthenticatedSistemaConfiguracoesRoute
+  AuthenticatedSistemaDashboardRoute: typeof AuthenticatedSistemaDashboardRoute
+  AuthenticatedSistemaFinanceiroEntradasRoute: typeof AuthenticatedSistemaFinanceiroEntradasRoute
+  AuthenticatedSistemaFinanceiroSaidasRoute: typeof AuthenticatedSistemaFinanceiroSaidasRoute
+  AuthenticatedSistemaFinanceiroVisaoGeralRoute: typeof AuthenticatedSistemaFinanceiroVisaoGeralRoute
+  AuthenticatedSistemaMateriaisRoute: typeof AuthenticatedSistemaMateriaisRoute
+  AuthenticatedSistemaPedidosRoute: typeof AuthenticatedSistemaPedidosRoute
+  AuthenticatedSistemaProdutosRoute: typeof AuthenticatedSistemaProdutosRoute
+  AuthenticatedSistemaRelatoriosRoute: typeof AuthenticatedSistemaRelatoriosRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedSistemaRoute: AuthenticatedSistemaRoute,
+  AuthenticatedSistemaCalculadoraRoute: AuthenticatedSistemaCalculadoraRoute,
+  AuthenticatedSistemaConfiguracoesRoute:
+    AuthenticatedSistemaConfiguracoesRoute,
+  AuthenticatedSistemaDashboardRoute: AuthenticatedSistemaDashboardRoute,
+  AuthenticatedSistemaFinanceiroEntradasRoute:
+    AuthenticatedSistemaFinanceiroEntradasRoute,
+  AuthenticatedSistemaFinanceiroSaidasRoute:
+    AuthenticatedSistemaFinanceiroSaidasRoute,
+  AuthenticatedSistemaFinanceiroVisaoGeralRoute:
+    AuthenticatedSistemaFinanceiroVisaoGeralRoute,
+  AuthenticatedSistemaMateriaisRoute: AuthenticatedSistemaMateriaisRoute,
+  AuthenticatedSistemaPedidosRoute: AuthenticatedSistemaPedidosRoute,
+  AuthenticatedSistemaProdutosRoute: AuthenticatedSistemaProdutosRoute,
+  AuthenticatedSistemaRelatoriosRoute: AuthenticatedSistemaRelatoriosRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  SistemaRoute: SistemaRoute,
-  SistemaCalculadoraRoute: SistemaCalculadoraRoute,
-  SistemaConfiguracoesRoute: SistemaConfiguracoesRoute,
-  SistemaDashboardRoute: SistemaDashboardRoute,
-  SistemaFinanceiroEntradasRoute: SistemaFinanceiroEntradasRoute,
-  SistemaFinanceiroSaidasRoute: SistemaFinanceiroSaidasRoute,
-  SistemaFinanceiroVisaoGeralRoute: SistemaFinanceiroVisaoGeralRoute,
-  SistemaMateriaisRoute: SistemaMateriaisRoute,
-  SistemaPedidosRoute: SistemaPedidosRoute,
-  SistemaProdutosRoute: SistemaProdutosRoute,
-  SistemaRelatoriosRoute: SistemaRelatoriosRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

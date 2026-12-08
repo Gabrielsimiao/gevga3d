@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SystemScreen } from "@/features/gevga/workspace";
-export const Route = createFileRoute("/sistema-relatorios")({
+export const Route = createFileRoute("/_authenticated/sistema-relatorios")({
   head: () => ({
     meta: [
       { title: "GEVGA 3D — Relatórios" },

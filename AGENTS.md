@@ -34,7 +34,11 @@ use the editor.
 ## Migrated application
 
 - Keep original screen implementations under `src/features/gevga/screens` and route ownership in TanStack leaf files; this preserves the source experience without importing its Vite bootstrap or page switcher.
-- Mount the shared workspace provider in the root layout; source demo state must survive client-side screen navigation but remains intentionally in-memory.
+- Mount the shared workspace provider in the root layout; authenticated Query loaders hydrate it and transactional, revision-checked diffs persist explicit edits without seeding demo records.
 - Store source photos as Lovable asset pointers and use their CDN URLs; source-only `/src/assets` URLs do not survive publication.
 - Preserve the imported appearance system and its source-compatible Button variant; migration should not redesign the original controls.
-- The source has no database, authentication, server endpoints, or executed AI calls; do not infer production services from unused package dependencies.
+- Protect panel leaves under the pathless authenticated layout while preserving their public URL paths; server functions and RLS both require the owner and a server-issued approval for the current Supabase session.
+- Validate the first credential through Supabase Auth and seal its pending session in a short-lived HttpOnly cookie; release tokens only after the server validates the second credential.
+- Public reads use invoker views over publication-only projection tables; private costs and customer/financial data never enter those projections.
+- Keep seasonal theme IDs owner-namespaced and normalize nested history/item relationships through the persistence adapter; this prevents cross-owner references and preserves source screen types.
+- Upload product photos only after the bucket is public and the owner session is verified; never persist data URLs or temporary signed URLs as catalog photos.

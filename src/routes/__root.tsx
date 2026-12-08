@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { WorkspaceProvider } from "@/features/gevga/workspace";
+import { Toaster } from 'sonner';
 
 function NotFoundComponent() {
   return (
@@ -133,6 +134,7 @@ function RootComponent() {
       <WorkspaceProvider>
         <Outlet />
       </WorkspaceProvider>
+      <Toaster richColors />
     </QueryClientProvider>
   );
 }

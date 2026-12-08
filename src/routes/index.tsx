@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { StorefrontScreen } from "@/features/gevga/workspace";
+import { storefrontQuery } from '@/features/gevga/queries';
 export const Route = createFileRoute("/")({
+  loader:({context})=>context.queryClient.ensureQueryData(storefrontQuery),
   head: () => ({
     meta: [
       { title: "GEVGA 3D — Estúdio & Loja 3D" },
