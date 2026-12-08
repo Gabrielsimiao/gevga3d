@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { StorefrontScreen } from "@/features/gevga/workspace";
 import { storefrontQuery } from '@/features/gevga/queries';
+import defaultArtwork from '@/assets/theme_default_studio_1796614479488.jpg.asset.json';
 export const Route = createFileRoute("/")({
   loader:({context})=>context.queryClient.ensureQueryData(storefrontQuery),
-  head: () => ({
+  head: ({loaderData}) => ({
     meta: [
       { title: "GEVGA 3D — Estúdio & Loja 3D" },
       {
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      {property:'og:image',content:typeof loaderData?.settings?.['preview_image_url']==='string' ? loaderData.settings['preview_image_url'] : defaultArtwork.url},
+      {name:'twitter:image',content:typeof loaderData?.settings?.['preview_image_url']==='string' ? loaderData.settings['preview_image_url'] : defaultArtwork.url},
     ],
   }),
   component: StorefrontScreen,

@@ -8,8 +8,9 @@
 - [ ] Publish and verify live deployment — waits on owner publication.
 
 ## Supabase persistence
-- [ ] Create requested tables, ownership policies, public projections, and image storage.
-- [ ] Connect authenticated workspace actions and public storefront without changing appearance.
+- [x] Create requested tables, ownership policies, public projections, and private image storage.
+- [x] Connect authenticated workspace actions and public storefront without changing appearance.
 - [ ] Verify persistence and access isolation with tests and the running app.
-- [ ] Add password-only first screen and second fixed-password screen with server validation.
-- [ ] Activate and verify two-password access — waits on secure password configuration and the owner's Supabase account.
+- [x] Add password-only first screen and second fixed-password screen with server validation.
+- [ ] Activate and verify two-password access — passwords configured securely; waits on the owner's Supabase Auth account.
+- [ ] Enable public product-image uploads — workspace policy blocks public buckets; needs owner permission setting and bucket made public.

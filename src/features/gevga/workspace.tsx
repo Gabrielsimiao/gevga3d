@@ -458,16 +458,16 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     updatedReferenceAmount?: number,
   ) => {
     const entryId = crypto.randomUUID();
-    let expenseName = "";
-    let expenseCategory = "";
+    const registered=registeredExpenses.find(exp=>exp.id===expenseId);
+    if(!registered) return;
+    const expenseName = registered.name;
+    const expenseCategory = registered.category;
     let expenseSupplierId = payment.supplierId;
     let expenseSupplier = payment.supplier || "";
 
     setRegisteredExpenses((prev) =>
       prev.map((exp) => {
         if (exp.id !== expenseId) return exp;
-        expenseName = exp.name;
-        expenseCategory = exp.category;
         if (!expenseSupplier && payment.supplier === undefined) {
           expenseSupplier = exp.supplier;
           expenseSupplierId = exp.supplierId;
