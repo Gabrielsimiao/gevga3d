@@ -287,7 +287,7 @@ export function AppShell({
       {/* MAIN CONTENT SHELL (Internally scrollable on mobile, document scroll on desktop) */}
       <div
         ref={mobileScrollRef}
-        className="flex-1 min-h-0 max-lg:overflow-y-auto max-lg:overscroll-y-contain lg:overflow-visible lg:pl-64 flex flex-col min-w-0"
+        className="gestao-mobile-scroll flex-1 min-h-0 max-lg:overflow-y-auto max-lg:overscroll-y-contain lg:overflow-visible lg:pl-64 flex flex-col min-w-0"
       >
         {/* DESKTOP TOP HEADER */}
         <header className="hidden lg:flex items-center justify-between gap-6 gestao-header border-b border-slate-200/80 px-8 py-5 shrink-0">
@@ -339,7 +339,7 @@ export function AppShell({
       {/* MOBILE FIXED BOTTOM TAB BAR (60px + safe-area) */}
       <nav
         aria-label="Navegação rápida móvel"
-        className="lg:hidden shrink-0 z-40 min-h-[60px] pb-[env(safe-area-inset-bottom)] gestao-bottom-nav border-t border-slate-200/90 grid grid-cols-5 items-center px-1"
+        className="lg:hidden fixed bottom-0 inset-x-0 shrink-0 z-40 min-h-[60px] gestao-bottom-nav border-t border-slate-200/90 grid grid-cols-5 items-center px-1"
       >
         <MobileTabButton
           active={activePage === "dashboard"}

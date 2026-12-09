@@ -38,6 +38,7 @@ use the editor.
 - Compute dashboard financial indicators through the shared cashflow utility using paid records and the workspace clock; this keeps indicators aligned with the chart without fabricated base balances.
 - Store source photos as Lovable asset pointers and use their CDN URLs; source-only `/src/assets` URLs do not survive publication.
 - Preserve the imported appearance system and its source-compatible Button variant; migration should not redesign the original controls.
+- Anchor mobile panel navigation to the viewport and reserve its safe-area-inclusive height in the scroll container; browser chrome and scrolling must not push navigation outside the screen.
 - Protect panel leaves under the pathless authenticated layout while preserving their public URL paths; server functions and RLS both require the owner and a server-issued approval for the current Supabase session.
 - Validate both owner-chosen credentials against server secrets, seal only first-step proof in a short-lived HttpOnly cookie, and provision/sign in a deterministic internal Supabase owner identity only after both pass; a separate generated Auth password preserves owner RLS without requiring email registration or exposing a direct login credential.
 - Public reads use invoker views over publication-only projection tables; private costs and customer/financial data never enter those projections.

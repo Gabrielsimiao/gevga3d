@@ -1,9 +1,12 @@
 # Migration roadmap
 
+## Mobile panel navigation
+- [x] Fix bottom navigation to the viewport, preserve safe areas, and verify scrolling, page changes, reload, and eight portrait/landscape sizes with an authenticated session.
+
 ## Requested panel cleanup
 - [x] Move access to /adm, update redirects, and retain /auth as a compatibility redirect; verify desktop/mobile and protected-page redirects.
 - [x] Remove fictitious dashboard totals, comparisons, and revenue goal without deleting real records; verify zero state and paid-record calculations with tests.
-- [ ] Verify authenticated dashboard visually — configured-password login did not advance; managed sign-in cannot mint a session for this user-managed backend.
+- [x] Verify authenticated dashboard visually — two-password login succeeds; mobile dashboard and navigation checked with real workspace data.
 
 - [x] Inspect archive and inventory capabilities.
 - [x] Preserve source screens, design, fixtures, and image assets.
