@@ -15,10 +15,12 @@ import {
 import { Modal } from "../components/ui/Modal";
 import { CategoryManagerModal, getCategoryColor } from "../components/finance/CategoryManagerModal";
 import { CategoryItem, IncomeEntry, PaymentMethod } from "../types";
+import { monthKey } from "../utils/financial-analysis";
 import { formatCurrency, formatDateBR, getTodayISO } from "../utils/format";
 
 interface FinanceIncomesPageProps {
   incomes: IncomeEntry[];
+  now: Date;
   categories: CategoryItem[];
   onUpdateCategories: (nextCategories: CategoryItem[]) => void;
   onAddIncome: (entry: Omit<IncomeEntry, "id">, origin?: { x: number; y: number }) => void;
@@ -48,6 +50,7 @@ function getEventOrigin(e: React.MouseEvent<HTMLElement>): { x: number; y: numbe
 
 export function FinanceIncomesPage({
   incomes,
+  now,
   categories,
   onUpdateCategories,
   onAddIncome,
@@ -115,8 +118,8 @@ export function FinanceIncomesPage({
   const filtered = useMemo(() => {
     return incomes
       .filter((item) => {
-        if (periodFilter === "este-mes" && !item.date.startsWith("2026-12")) return false;
-        if (periodFilter === "mes-anterior" && !item.date.startsWith("2026-11")) return false;
+        if (periodFilter === "este-mes" && !item.date.startsWith(monthKey(now))) return false;
+        if (periodFilter === "mes-anterior" && !item.date.startsWith(monthKey(now, -1))) return false;
         if (categoryFilter !== "todas" && item.category !== categoryFilter) return false;
         if (statusFilter === "pagos" && !item.isPaid) return false;
         if (statusFilter === "pendentes" && item.isPaid) return false;
@@ -131,7 +134,7 @@ export function FinanceIncomesPage({
         return true;
       })
       .sort((a, b) => b.date.localeCompare(a.date));
-  }, [incomes, periodFilter, categoryFilter, statusFilter, search]);
+  }, [incomes, periodFilter, categoryFilter, statusFilter, search, now]);
 
   const totalFiltered = filtered.reduce((acc, item) => acc + item.amount, 0);
   const paidItems = filtered.filter((i) => i.isPaid);
@@ -303,8 +306,8 @@ export function FinanceIncomesPage({
                 className="min-h-[40px] w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
               >
                 <option value="todos">Todos os períodos</option>
-                <option value="este-mes">Este mês (Dez/2026)</option>
-                <option value="mes-anterior">Mês anterior (Nov/2026)</option>
+                <option value="este-mes">Este mês</option>
+                <option value="mes-anterior">Mês anterior</option>
               </select>
 
               <select
@@ -374,8 +377,8 @@ export function FinanceIncomesPage({
             className="min-h-[40px] w-auto px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
           >
             <option value="todos">Todos os períodos</option>
-            <option value="este-mes">Este mês (Dez/2026)</option>
-            <option value="mes-anterior">Mês anterior (Nov/2026)</option>
+            <option value="este-mes">Este mês</option>
+            <option value="mes-anterior">Mês anterior</option>
           </select>
 
           <select
@@ -660,7 +663,7 @@ export function FinanceIncomesPage({
         subtitle={
           editingEntry
             ? "Atualize os dados, status de recebimento ou data desta entrada"
-            : "Cadastre uma receita de venda, encomenda ou serviço 3D (demonstração)"
+            : "Cadastre uma receita de venda, encomenda ou serviço 3D"
         }
       >
         <form id="income-form" onSubmit={handleSubmit} className="space-y-4">

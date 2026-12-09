@@ -1,18 +1,21 @@
 import { Button } from "@/components/ui/button";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { BarChart3, TrendingDown, TrendingUp } from "lucide-react";
 import { CashflowBarChart } from "../components/charts/CashflowBarChart";
 import { PriceHistoryChart } from "../components/charts/PriceHistoryChart";
-import { MonthlyCashflowPoint, ProductItem, RegisteredExpense } from "../types";
+import { ExpenseEntry, MonthlyCashflowPoint, OrderItem, RegisteredExpense } from "../types";
 import { formatCurrency, formatPercentDelta } from "../utils/format";
+import { expenseSummary, soldProducts } from '../utils/financial-analysis';
 
 interface ReportsPageProps {
   monthlyCashflow: MonthlyCashflowPoint[];
   registeredExpenses: RegisteredExpense[];
-  products: ProductItem[];
+  orders: OrderItem[];
+  expenses: ExpenseEntry[];
+  now: Date;
 }
 
-export function ReportsPage({ monthlyCashflow, registeredExpenses, products }: ReportsPageProps) {
+export function ReportsPage({ monthlyCashflow, registeredExpenses, orders, expenses, now }: ReportsPageProps) {
   const [selectedPeriod, setSelectedPeriod] = useState<"6m" | "3m" | "1m">("6m");
   const [selectedExpenseId, setSelectedExpenseId] = useState<string>(
     registeredExpenses[0]?.id || "",
@@ -30,46 +33,9 @@ export function ReportsPage({ monthlyCashflow, registeredExpenses, products }: R
   const netResult = totalRevenue - totalCost;
   const margin = totalRevenue > 0 ? (netResult / totalRevenue) * 100 : 0;
 
-  const categorySummary = [
-    { category: "Estrutura e Aluguel", amount: 1350.0, share: 37.1 },
-    { category: "Filamentos", amount: 985.0, share: 27.1 },
-    { category: "Energia Elétrica", amount: 611.2, share: 16.8 },
-    { category: "Manutenção", amount: 355.0, share: 9.8 },
-    { category: "Embalagens e Ferramentas", amount: 338.8, share: 9.2 },
-  ];
-
-  const topSellingProducts = [
-    {
-      name: products[0]?.name || "Organizador Hexagonal Modular",
-      unitsSold: 38,
-      revenue: 4560.0,
-      marginPercent: 78,
-    },
-    {
-      name: products[2]?.name || "Vaso Plissado Arquitetônico",
-      unitsSold: 42,
-      revenue: 3570.0,
-      marginPercent: 79,
-    },
-    {
-      name: products[1]?.name || "Suporte Geométrico para Headphone",
-      unitsSold: 21,
-      revenue: 3045.0,
-      marginPercent: 76,
-    },
-    {
-      name: products[5]?.name || "Braço Articulado para Webcam e Câmera",
-      unitsSold: 14,
-      revenue: 2422.0,
-      marginPercent: 75,
-    },
-    {
-      name: products[3]?.name || "Kit Clipes Mecânicos de Cabo (3 un.)",
-      unitsSold: 29,
-      revenue: 1972.0,
-      marginPercent: 78,
-    },
-  ];
+  const months = selectedPeriod === '6m' ? 6 : selectedPeriod === '3m' ? 3 : 1;
+  const categorySummary = useMemo(() => expenseSummary(expenses, now, months), [expenses, now, months]);
+  const topSellingProducts = useMemo(() => soldProducts(orders, now, months), [orders, now, months]);
 
   const activeExpense =
     registeredExpenses.find((e) => e.id === selectedExpenseId) || registeredExpenses[0];
@@ -88,7 +54,7 @@ export function ReportsPage({ monthlyCashflow, registeredExpenses, products }: R
           <span className="w-8 h-8 rounded-lg icon-pedestal icon-pedestal-blue flex items-center justify-center shrink-0">
             <BarChart3 className="w-4 h-4" />
           </span>
-          <span>Recorte de análise demonstrativa</span>
+          <span>Análise financeira</span>
         </div>
         <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start sm:self-auto">
           {(
@@ -172,9 +138,10 @@ export function ReportsPage({ monthlyCashflow, registeredExpenses, products }: R
         <div className="xl:col-span-5 surface-card rounded-xl border p-3.5 sm:p-5">
           <h2 className="text-base font-semibold text-slate-900">Despesas por categoria</h2>
           <p className="text-xs text-slate-500 mt-0.5 mb-3 sm:mb-4">
-            Participação percentual no total de custos do mês
+            Participação percentual no total de custos do período
           </p>
           <div className="space-y-3 sm:space-y-4">
+            {categorySummary.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma despesa paga neste período.</p>}
             {categorySummary.map((item) => (
               <div key={item.category}>
                 <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
@@ -258,7 +225,7 @@ export function ReportsPage({ monthlyCashflow, registeredExpenses, products }: R
           <div className="p-3.5 sm:p-5 border-b border-slate-100">
             <h2 className="text-base font-semibold text-slate-900">Produtos mais vendidos</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Ranking demonstrativo por volume de vendas e receita bruta
+              Unidades em pedidos concluídos no período
             </p>
           </div>
 
@@ -268,25 +235,17 @@ export function ReportsPage({ monthlyCashflow, registeredExpenses, products }: R
                 <tr className="border-b border-slate-100 text-xs font-medium text-slate-500 bg-slate-50/60">
                   <th className="py-3 px-5">Produto</th>
                   <th className="py-3 px-4 text-right">Unidades</th>
-                  <th className="py-3 px-4 text-right">Margem</th>
-                  <th className="py-3 px-5 text-right">Receita</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
                 {topSellingProducts.map((item, idx) => (
-                  <tr key={item.name} className="hover:bg-slate-50/70">
+                  <tr key={item.id} className="hover:bg-slate-50/70">
                     <td className="py-3.5 px-5 font-medium text-slate-900">
                       <span className="font-mono text-xs text-slate-400 mr-2">0{idx + 1}.</span>
                       {item.name}
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-700">
                       {item.unitsSold}
-                    </td>
-                    <td className="py-3.5 px-4 text-right font-mono tabular-nums text-emerald-700">
-                      {item.marginPercent}%
-                    </td>
-                    <td className="py-3.5 px-5 text-right font-mono tabular-nums font-semibold text-slate-900">
-                      {formatCurrency(item.revenue)}
                     </td>
                   </tr>
                 ))}
@@ -296,22 +255,20 @@ export function ReportsPage({ monthlyCashflow, registeredExpenses, products }: R
 
           <div className="sm:hidden divide-y divide-slate-100">
             {topSellingProducts.map((item, idx) => (
-              <div key={item.name} className="px-3.5 py-3 flex items-start justify-between gap-3">
+              <div key={item.id} className="px-3.5 py-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-slate-900">
                     <span className="font-mono text-xs text-slate-400 mr-1.5">0{idx + 1}.</span>
                     {item.name}
                   </p>
                   <p className="text-xs text-slate-500 mt-1">
-                    {item.unitsSold} unidades · Margem {item.marginPercent}%
+                    {item.unitsSold} unidades
                   </p>
                 </div>
-                <span className="text-sm font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap shrink-0">
-                  {formatCurrency(item.revenue)}
-                </span>
               </div>
             ))}
           </div>
+          {topSellingProducts.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">Nenhum pedido concluído neste período.</p>}
         </div>
       </div>
     </div>

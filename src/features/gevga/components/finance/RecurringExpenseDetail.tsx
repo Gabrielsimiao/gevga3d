@@ -15,6 +15,7 @@ import { ActiveStatusLabel } from "../ui/StatusText";
 import { PriceHistoryChart } from "../charts/PriceHistoryChart";
 import { ExpenseEntry, RegisteredExpense } from "../../types";
 import { formatCurrency, formatDateBR, formatPercentDelta } from "../../utils/format";
+import { matchesPeriod, monthKey } from '../../utils/financial-analysis';
 
 interface RecurringExpenseDetailProps {
   expense: RegisteredExpense;
@@ -36,7 +37,8 @@ export function RecurringExpenseDetail({
   onUpdateReferenceAmount,
 }: RecurringExpenseDetailProps) {
   const [periodFilter, setPeriodFilter] = useState<"todos" | "3m" | "mes">("todos");
-  const [selectedMonth, setSelectedMonth] = useState<string>("2026-12");
+  const [now] = useState(() => new Date());
+  const [selectedMonth, setSelectedMonth] = useState<string>(monthKey(now));
   const [editingRef, setEditingRef] = useState(false);
   const [refInput, setRefInput] = useState(String(expense.referenceAmount));
 
@@ -89,11 +91,11 @@ export function RecurringExpenseDetail({
 
   const filteredPayments = useMemo(() => {
     return allPayments.filter((p) => {
-      if (periodFilter === "3m") return p.date >= "2026-10-01";
+      if (periodFilter === "3m") return matchesPeriod(p.date, 'ultimos-3-meses', now);
       if (periodFilter === "mes") return p.date.startsWith(selectedMonth);
       return true;
     });
-  }, [allPayments, periodFilter, selectedMonth]);
+  }, [allPayments, periodFilter, selectedMonth, now]);
 
   const sortedDesc = useMemo(
     () => [...filteredPayments].sort((a, b) => b.date.localeCompare(a.date)),

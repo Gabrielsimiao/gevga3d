@@ -1,5 +1,5 @@
 import type { BusinessSettings, CustomerItem, ExpenseEntry, IncomeEntry, MaterialItem, OrderItem, ProductItem, RegisteredExpense, SiteTheme, SupplierItem } from './types';
-import { INITIAL_SETTINGS } from './data/mockData';
+import { INITIAL_SETTINGS } from './data/defaultSettings';
 import { INITIAL_SITE_THEMES } from './data/siteThemes';
 import type { Json } from '@/integrations/supabase/types';
 
@@ -25,15 +25,28 @@ export function decodeWorkspace(rows: DbSnapshot): WorkspaceState {
   const userPrefix = typeof settingsRow?.['user_id'] === 'string' ? `${settingsRow['user_id']}:` : '';
   const themeId = (id: string) => userPrefix && id.startsWith(userPrefix) ? id.slice(userPrefix.length) : id;
   const decodedSettings = settingsRow ? decodeRow(settingsRow) : {};
+  const group = (items: DbRow[], key: string) => {
+    const grouped = new Map<Json, DbRow[]>();
+    for (const item of items) {
+      const parent = item[key];
+      if (parent === undefined) continue;
+      const rows = grouped.get(parent) ?? [];
+      rows.push(item); grouped.set(parent, rows);
+    }
+    return grouped;
+  };
+  const purchases = group(rows.material_purchases, 'material_id');
+  const orderItems = group(rows.order_items, 'order_id');
+  const payments = group(rows.registered_expense_payments, 'registered_expense_id');
   return {
     suppliers: rows.suppliers.map(r => decodeRow(r) as unknown as SupplierItem),
     customers: rows.customers.map(r => decodeRow(r) as unknown as CustomerItem),
     products: rows.products.map(r => decodeRow(r) as unknown as ProductItem),
     incomes: rows.incomes.map(r => decodeRow(r) as unknown as IncomeEntry),
     expenses: rows.expenses.map(r => decodeRow(r) as unknown as ExpenseEntry),
-    materials: rows.materials.map(r => ({...decodeRow(r), purchaseHistory: rows.material_purchases.filter(p => p['material_id'] === r['id']).map(decodeRow)}) as unknown as MaterialItem),
-    orders: rows.orders.map(r => ({...decodeRow(r), customerId: r['customer_id'] ?? '', items: rows.order_items.filter(i => i['order_id'] === r['id']).map(decodeRow)}) as unknown as OrderItem),
-    registeredExpenses: rows.registered_expenses.map(r => ({...decodeRow(r), lastPaidDate: r['last_paid_date'] ?? '', history: rows.registered_expense_payments.filter(p => p['registered_expense_id'] === r['id']).map(decodeRow)}) as unknown as RegisteredExpense),
+    materials: rows.materials.map(r => ({...decodeRow(r), purchaseHistory: (purchases.get(r['id'] ?? null) ?? []).map(decodeRow)}) as unknown as MaterialItem),
+    orders: rows.orders.map(r => ({...decodeRow(r), customerId: r['customer_id'] ?? '', items: (orderItems.get(r['id'] ?? null) ?? []).map(decodeRow)}) as unknown as OrderItem),
+    registeredExpenses: rows.registered_expenses.map(r => ({...decodeRow(r), lastPaidDate: r['last_paid_date'] ?? '', history: (payments.get(r['id'] ?? null) ?? []).map(decodeRow)}) as unknown as RegisteredExpense),
     settings: {...INITIAL_SETTINGS,...decodedSettings} as BusinessSettings,
     siteThemes: rows.site_themes.length ? rows.site_themes.map(r => ({...decodeRow(r),id: themeId(String(r['id']))}) as unknown as SiteTheme) : INITIAL_SITE_THEMES,
     manualSiteThemeId: themeId(String(settingsRow?.['active_site_theme_id'] ?? 'default')),

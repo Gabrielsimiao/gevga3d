@@ -376,7 +376,7 @@ export function SettingsPage({
           {savedFeedback ? (
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
               <Check className="w-4 h-4" />
-              Configurações atualizadas para esta sessão de demonstração.
+              Preferências atualizadas.
             </span>
           ) : (
             <span className="text-xs text-slate-400">

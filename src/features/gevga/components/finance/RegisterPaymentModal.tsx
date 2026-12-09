@@ -9,7 +9,7 @@ import {
   RegisteredExpensePayment,
   SupplierItem,
 } from "../../types";
-import { formatCurrency } from "../../utils/format";
+import { formatCurrency, getTodayISO } from "../../utils/format";
 
 interface RegisterPaymentModalProps {
   expense: RegisteredExpense | null;
@@ -44,7 +44,7 @@ export function RegisterPaymentModal({
   onConfirm,
 }: RegisterPaymentModalProps) {
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState("2026-12-06");
+  const [date, setDate] = useState(getTodayISO);
   const [supplierId, setSupplierId] = useState("");
   const [supplier, setSupplier] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Pix");
@@ -61,9 +61,10 @@ export function RegisterPaymentModal({
       defaultMonth !== "ultimos-3-meses" &&
       defaultMonth !== "personalizado"
     ) {
-      setDate(defaultMonth === "2026-12" ? "2026-12-06" : `${defaultMonth}-10`);
+      const today = getTodayISO();
+      setDate(defaultMonth === today.slice(0, 7) ? today : `${defaultMonth}-01`);
     } else {
-      setDate("2026-12-06");
+      setDate(getTodayISO());
     }
     const matchedSupplier = expense.supplierId
       ? suppliers.find((s) => s.id === expense.supplierId)

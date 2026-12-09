@@ -40,10 +40,12 @@ import {
   RegisteredExpensePayment,
   SupplierItem,
 } from "../types";
+import { monthKey, matchesPeriod as matchFinancialPeriod } from "../utils/financial-analysis";
 import { formatCurrency, formatDateBR, formatPercentDelta, getTodayISO } from "../utils/format";
 
 interface FinanceExpensesPageProps {
   expenses: ExpenseEntry[];
+  now: Date;
   registeredExpenses: RegisteredExpense[];
   suppliers: SupplierItem[];
   categories: CategoryItem[];
@@ -80,14 +82,6 @@ const PAYMENT_METHODS: PaymentMethod[] = [
   "Dinheiro",
 ];
 
-const PERIOD_OPTIONS = [
-  { value: "2026-12", label: "Dezembro 2026" },
-  { value: "2026-11", label: "Novembro 2026" },
-  { value: "2026-10", label: "Outubro 2026" },
-  { value: "2026-09", label: "Setembro 2026" },
-  { value: "ultimos-3-meses", label: "Últimos 3 meses" },
-  { value: "todos", label: "Todos os períodos" },
-];
 
 function getEventOrigin(e: React.MouseEvent<HTMLElement>): { x: number; y: number } {
   const rect = e.currentTarget.getBoundingClientRect();
@@ -99,6 +93,7 @@ function getEventOrigin(e: React.MouseEvent<HTMLElement>): { x: number; y: numbe
 
 export function FinanceExpensesPage({
   expenses,
+  now,
   registeredExpenses,
   suppliers,
   categories,
@@ -116,8 +111,16 @@ export function FinanceExpensesPage({
   onSaveCelebrate,
   openModalSignal,
 }: FinanceExpensesPageProps) {
+  const PERIOD_OPTIONS = useMemo(() => [
+    ...Array.from({length: 4}, (_, offset) => {
+      const value = monthKey(now, -offset);
+      return {value, label: new Intl.DateTimeFormat('pt-BR', {month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${value}-01T00:00:00Z`))};
+    }),
+    {value:'ultimos-3-meses',label:'Últimos 3 meses'},
+    {value:'todos',label:'Todos os períodos'},
+  ], [now]);
   const [activeTab, setActiveTab] = useState<SaidasTab>("todas");
-  const [periodFilter, setPeriodFilter] = useState<string>("2026-12");
+  const [periodFilter, setPeriodFilter] = useState<string>(monthKey(now));
   const [categoryFilter, setCategoryFilter] = useState<string>("todas");
   const [statusFilter, setStatusFilter] = useState<"todos" | "pagos" | "pendentes">("todos");
   const [supplierStatusFilter, setSupplierStatusFilter] = useState<"todos" | "Ativo" | "Inativo">(
@@ -135,7 +138,7 @@ export function FinanceExpensesPage({
       ? supplierStatusFilter !== "todos"
         ? 1
         : 0
-      : (periodFilter !== "2026-12" ? 1 : 0) +
+      : (periodFilter !== monthKey(now) ? 1 : 0) +
         (categoryFilter !== "todas" ? 1 : 0) +
         (activeTab !== "recorrentes" && statusFilter !== "todos" ? 1 : 0);
 
@@ -235,7 +238,7 @@ export function FinanceExpensesPage({
 
   const matchesPeriod = (date: string) => {
     if (periodFilter === "todos") return true;
-    if (periodFilter === "ultimos-3-meses") return date >= "2026-10-01";
+    if (periodFilter === "ultimos-3-meses") return matchFinancialPeriod(date, "ultimos-3-meses", now);
     return date.startsWith(periodFilter);
   };
 
@@ -258,7 +261,7 @@ export function FinanceExpensesPage({
         return true;
       })
       .sort((a, b) => b.date.localeCompare(a.date));
-  }, [expenses, periodFilter, categoryFilter, statusFilter, search]);
+  }, [expenses, periodFilter, categoryFilter, statusFilter, search, now]);
 
   // Filtered recurring expenses (Despesas recorrentes)
   const filteredTemplates = useMemo(() => {
@@ -310,7 +313,7 @@ export function FinanceExpensesPage({
   );
 
   const referenceCheckMonth =
-    periodFilter !== "todos" && periodFilter !== "ultimos-3-meses" ? periodFilter : "2026-12";
+    periodFilter !== "todos" && periodFilter !== "ultimos-3-meses" ? periodFilter : monthKey(now);
 
   const pendingInMonthCount = useMemo(() => {
     return activeTemplates.filter((tpl) => {
@@ -502,8 +505,8 @@ export function FinanceExpensesPage({
         supplier: tplSupplier.trim() || "Não informado",
         frequency: tplFrequency,
         referenceAmount: refVal,
-        lastPaidAmount: existing ? existing.lastPaidAmount : refVal,
-        lastPaidDate: existing ? existing.lastPaidDate : "2026-12-06",
+        lastPaidAmount: existing ? existing.lastPaidAmount : 0,
+        lastPaidDate: existing ? existing.lastPaidDate : "",
         status: tplStatus,
       },
       editingTemplateId,
@@ -1347,7 +1350,7 @@ export function FinanceExpensesPage({
                       size="migration"
                       type="button"
                       onClick={() => {
-                        setPeriodFilter("2026-12");
+                        setPeriodFilter(monthKey(now));
                         setCategoryFilter("todas");
                         setStatusFilter("todos");
                       }}

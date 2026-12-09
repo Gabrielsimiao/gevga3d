@@ -21,6 +21,7 @@ import { ActiveStatusLabel } from "../ui/StatusText";
 import { getCategoryColor } from "./CategoryManagerModal";
 import { CategoryItem, ExpenseEntry, SupplierItem } from "../../types";
 import { formatCurrency, formatDateBR } from "../../utils/format";
+import { matchesPeriod } from '../../utils/financial-analysis';
 
 interface SupplierProfileViewProps {
   supplier: SupplierItem;
@@ -77,6 +78,7 @@ export function SupplierProfileView({
   onToggleExpensePaid,
 }: SupplierProfileViewProps) {
   const [periodFilter, setPeriodFilter] = useState<string>("todos");
+  const [now] = useState(() => new Date());
   const [categoryFilter, setCategoryFilter] = useState<string>("todas");
 
   const sortedExpenses = useMemo(
@@ -104,7 +106,7 @@ export function SupplierProfileView({
   const filteredExpenses = useMemo(() => {
     return sortedExpenses.filter((e) => {
       if (periodFilter === "ultimos-3-meses") {
-        if (e.date < "2026-10-01") return false;
+        if (!matchesPeriod(e.date, 'ultimos-3-meses', now)) return false;
       } else if (periodFilter !== "todos" && !e.date.startsWith(periodFilter)) {
         return false;
       }
@@ -113,7 +115,7 @@ export function SupplierProfileView({
       }
       return true;
     });
-  }, [sortedExpenses, periodFilter, categoryFilter]);
+  }, [sortedExpenses, periodFilter, categoryFilter, now]);
 
   const totalSpent = useMemo(
     () => sortedExpenses.reduce((sum, e) => sum + e.amount, 0),

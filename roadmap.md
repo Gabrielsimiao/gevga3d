@@ -22,3 +22,8 @@
 - [x] Add password-only first screen and second fixed-password screen with server validation.
 - [x] Activate and verify two-password access without manual account registration — both configured credentials open the panel, reload retains access, and sign-out revokes it.
 - [ ] Enable public product-image uploads — workspace policy blocks public buckets; needs owner permission setting and bucket made public.
+
+## Real-data audit and performance
+- [x] Replace simulated financial/report values and frozen dates, including payment forms and supplier histories; preserve real records.
+- [x] Lazy-load screens, separate runtime defaults from fixtures, index child rows, memoize aggregates, and serialize nonblocking debounced saves.
+- [x] Pass 29 regression tests; verify authenticated mobile/desktop pages, report filters, and edits during delayed saves persisting after reload.

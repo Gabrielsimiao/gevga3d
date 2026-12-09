@@ -113,7 +113,7 @@ export function CashflowBarChart({ data, height = 240 }: CashflowBarChartProps) 
                   x={inX}
                   y={inY}
                   width={barW}
-                  height={Math.max(2, inH)}
+                  height={inH}
                   rx={4}
                   fill={isActive ? "#1D4ED8" : "#2563EB"}
                 />
@@ -121,7 +121,7 @@ export function CashflowBarChart({ data, height = 240 }: CashflowBarChartProps) 
                   x={outX}
                   y={outY}
                   width={barW}
-                  height={Math.max(2, outH)}
+                  height={outH}
                   rx={4}
                   fill={isActive ? "#94A3B8" : "#CBD5E1"}
                 />

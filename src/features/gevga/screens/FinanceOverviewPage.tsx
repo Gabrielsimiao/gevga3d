@@ -13,11 +13,14 @@ import {
   PeriodFilter,
 } from "../types";
 import { formatCurrency, formatDateBR } from "../utils/format";
+import { dashboardTotals } from '../utils/cashflow';
+import { matchesPeriod, monthKey } from '../utils/financial-analysis';
 
 interface FinanceOverviewPageProps {
   incomes: IncomeEntry[];
   expenses: ExpenseEntry[];
   monthlyCashflow: MonthlyCashflowPoint[];
+  now: Date;
   incomeCategories?: CategoryItem[];
   expenseCategories?: CategoryItem[];
   onNavigate: (page: PageId) => void;
@@ -34,31 +37,29 @@ export function FinanceOverviewPage({
   incomes,
   expenses,
   monthlyCashflow,
+  now,
   incomeCategories = [],
   expenseCategories: configuredExpenseCategories = [],
   onNavigate,
 }: FinanceOverviewPageProps) {
   const [period, setPeriod] = useState<PeriodFilter>("este-mes");
-  const [customStart, setCustomStart] = useState("2026-11-01");
-  const [customEnd, setCustomEnd] = useState("2026-12-04");
+  const [customStart, setCustomStart] = useState(`${monthKey(now)}-01`);
+  const [customEnd, setCustomEnd] = useState(now.toISOString().slice(0, 10));
 
   const { filteredIncomes, filteredExpenses } = useMemo(() => {
     const matchPeriod = (date: string) => {
-      if (period === "este-mes") return date.startsWith("2026-12");
-      if (period === "mes-anterior") return date.startsWith("2026-11");
-      if (period === "ultimos-3-meses") return date >= "2026-10-01";
-      return date >= customStart && date <= customEnd;
+      return matchesPeriod(date, period, now, customStart, customEnd);
     };
     return {
-      filteredIncomes: incomes.filter((i) => matchPeriod(i.date)),
-      filteredExpenses: expenses.filter((e) => matchPeriod(e.date)),
+      filteredIncomes: incomes.filter((i) => i.isPaid && matchPeriod(i.paidDate || i.date)),
+      filteredExpenses: expenses.filter((e) => e.isPaid && matchPeriod(e.paidDate || e.date)),
     };
-  }, [incomes, expenses, period, customStart, customEnd]);
+  }, [incomes, expenses, period, customStart, customEnd, now]);
 
   const totalIn = filteredIncomes.reduce((sum, i) => sum + i.amount, 0);
   const totalOut = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
   const periodResult = totalIn - totalOut;
-  const totalBalance = 14860.4 + (incomes.reduce((s, i) => s + i.amount, 0) - 3697.9);
+  const totalBalance = useMemo(() => dashboardTotals(incomes, expenses, now).currentBalance, [incomes, expenses, now]);
 
   // Expense breakdown by category
   const expenseCategories = useMemo(() => {
@@ -84,7 +85,7 @@ export function FinanceOverviewPage({
         description: i.description,
         category: i.category,
         method: i.paymentMethod,
-        date: i.date,
+        date: i.paidDate || i.date,
         amount: i.amount,
       })),
       ...filteredExpenses.map((e) => ({
@@ -93,7 +94,7 @@ export function FinanceOverviewPage({
         description: e.description,
         category: e.category,
         method: e.paymentMethod,
-        date: e.date,
+        date: e.paidDate || e.date,
         amount: e.amount,
       })),
     ].sort((a, b) => b.date.localeCompare(a.date));

@@ -1,19 +1,19 @@
 import { optionalField, omitFields } from "@/features/gevga/utils/optional";
-import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useState, useRef, useCallback, useMemo, lazy, Suspense } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { AppShell, PAGE_META } from "./components/layout/AppShell";
 import { ConfettiBurst, MoneyConfettiOverlay } from "./components/ui/MoneyConfettiOverlay";
-import { INITIAL_SETTINGS } from "./data/mockData";
-import { DashboardPage } from "./screens/DashboardPage";
-import { FinanceOverviewPage } from "./screens/FinanceOverviewPage";
-import { FinanceIncomesPage } from "./screens/FinanceIncomesPage";
-import { FinanceExpensesPage } from "./screens/FinanceExpensesPage";
-import { CalculatorPage } from "./screens/CalculatorPage";
-import { MaterialsPage } from "./screens/MaterialsPage";
-import { ProductsPage } from "./screens/ProductsPage";
-import { OrdersPage } from "./screens/OrdersPage";
-import { ReportsPage } from "./screens/ReportsPage";
-import { SettingsPage } from "./screens/SettingsPage";
+import { INITIAL_SETTINGS } from "./data/defaultSettings";
+const DashboardPage = lazy(() => import("./screens/DashboardPage").then(module => ({ default: module.DashboardPage })));
+const FinanceOverviewPage = lazy(() => import("./screens/FinanceOverviewPage").then(module => ({ default: module.FinanceOverviewPage })));
+const FinanceIncomesPage = lazy(() => import("./screens/FinanceIncomesPage").then(module => ({ default: module.FinanceIncomesPage })));
+const FinanceExpensesPage = lazy(() => import("./screens/FinanceExpensesPage").then(module => ({ default: module.FinanceExpensesPage })));
+const CalculatorPage = lazy(() => import("./screens/CalculatorPage").then(module => ({ default: module.CalculatorPage })));
+const MaterialsPage = lazy(() => import("./screens/MaterialsPage").then(module => ({ default: module.MaterialsPage })));
+const ProductsPage = lazy(() => import("./screens/ProductsPage").then(module => ({ default: module.ProductsPage })));
+const OrdersPage = lazy(() => import("./screens/OrdersPage").then(module => ({ default: module.OrdersPage })));
+const ReportsPage = lazy(() => import("./screens/ReportsPage").then(module => ({ default: module.ReportsPage })));
+const SettingsPage = lazy(() => import("./screens/SettingsPage").then(module => ({ default: module.SettingsPage })));
 import { PublicSitePlaceholder } from "./screens/PublicSitePlaceholder";
 import { AppRoute, getPathForPage, parsePathname } from "./utils/routing";
 import { getTodayISO } from "./utils/format";
@@ -90,7 +90,7 @@ export function SystemScreen({ page }: { page: PageId }) {
           <span role="status" className="text-xs text-muted-foreground">{workspace.saving?'Salvando…':''}</span>
           <Button variant="ghost" size="sm" disabled={workspace.saving} onClick={()=>void logout()}><LogOut/>Sair</Button>
         </div>
-        <fieldset disabled={workspace.saving} className="min-w-0">{workspace.views[page]}</fieldset>
+        <Suspense fallback={<div role="status" className="py-8 text-center text-muted-foreground">Carregando…</div>}>{workspace.views[page]}</Suspense>
       </AppShell>
     </>
   );
@@ -144,6 +144,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   },[]);
   const loadData=useCallback((data:{rows:DbSnapshot;revision:number;userId:string})=>{
     if(savingRef.current) return;
+    const owner = baseline.current?.business_settings[0]?.['id'];
+    if (owner === data.userId && data.revision <= revision.current) return;
     const state=decodeWorkspace(data.rows);
     encoder.current=createWorkspaceEncoder();
     baseline.current=encoder.current(state,data.userId);confirmed.current=state;revision.current=data.revision;
@@ -162,16 +164,17 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     });
     return ()=>subscription.unsubscribe();
   },[applyState,queryClient,router]);
-  const currentState:WorkspaceState={suppliers,customers,materials,products,registeredExpenses,orders,incomes,expenses,settings,siteThemes,manualSiteThemeId};
+  const currentState = useMemo<WorkspaceState>(() => ({suppliers,customers,materials,products,registeredExpenses,orders,incomes,expenses,settings,siteThemes,manualSiteThemeId}), [suppliers,customers,materials,products,registeredExpenses,orders,incomes,expenses,settings,siteThemes,manualSiteThemeId]);
   useEffect(()=>{
     if(!readyUserId || !baseline.current || savingRef.current) return;
-    const snapshot=encoder.current(currentState,readyUserId);
-    const changes=diffSnapshots(baseline.current,snapshot);
-    if(!Object.keys(changes).length) return;
-    // Default configuration is saved with the first explicit user change, never during initial loading.
-    if(!loadedSettings.current) changes['business_settings']={upsert:snapshot.business_settings,delete:[]};
-    if(!loadedThemes.current) changes['site_themes']={upsert:snapshot.site_themes,delete:[]};
     const timer=window.setTimeout(()=>{
+      if (!baseline.current || savingRef.current) return;
+      const snapshot=encoder.current(currentState,readyUserId);
+      const changes=diffSnapshots(baseline.current,snapshot);
+      if(!Object.keys(changes).length) return;
+      // Default configuration is saved with the first explicit user change, never during initial loading.
+      if(!loadedSettings.current) changes['business_settings']={upsert:snapshot.business_settings,delete:[]};
+      if(!loadedThemes.current) changes['site_themes']={upsert:snapshot.site_themes,delete:[]};
       savingRef.current=true;setSaving(true);
       void save({data:{revision:revision.current,changes}}).then(result=>{
         baseline.current=snapshot;confirmed.current=currentState;revision.current=result.revision;
@@ -182,14 +185,14 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         if(cachedSettings) cachedSettings['revision']=result.revision;
         queryClient.setQueryData(['workspace',readyUserId],{rows:cachedRows,revision:result.revision,userId:readyUserId});
         void queryClient.invalidateQueries({queryKey:['storefront']});
-        toast.success('Alterações salvas.');
+
       }).catch(error=>{
         if(confirmed.current) applyState(confirmed.current);
         toast.error(error instanceof Error?error.message:'Não foi possível salvar.');
       }).finally(()=>{savingRef.current=false;setSaving(false);});
-    },100);
+    },600);
     return ()=>window.clearTimeout(timer);
-  },[incomes,expenses,registeredExpenses,materials,products,suppliers,customers,orders,settings,siteThemes,manualSiteThemeId,readyUserId,saving,save,queryClient,applyState]);
+  },[currentState,readyUserId,saving,save,queryClient,applyState]);
 
 
   // Track device color-scheme changes when theme === 'auto'
@@ -230,7 +233,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const checkSchedules = () => {
       const now = new Date();
-      setThemeClock(now);
+      setThemeClock(prev => prev.toISOString().slice(0,10) === now.toISOString().slice(0,10) ? prev : now);
       const nowMs = now.getTime();
       let hadExpired = false;
 
@@ -588,7 +591,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     triggerSaveConfetti();
   };
 
-  const supplierPurchaseCounts = (() => {
+  const supplierPurchaseCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     const byName = new Map<string, string>();
     suppliers.forEach((s) => {
@@ -603,7 +606,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       }
     });
     return counts;
-  })();
+  }, [suppliers, expenses]);
 
   const handleAddMaterial = (mat: Omit<MaterialItem, "id" | "purchaseHistory">) => {
     const newMat: MaterialItem = {
@@ -658,7 +661,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const productOrderCounts = orders.reduce<Record<string, number>>((acc, ord) => {
+  const productOrderCounts = useMemo(() => orders.reduce<Record<string, number>>((acc, ord) => {
     const seen = new Set<string>();
     ord.items.forEach((item) => {
       if (item.productId && !seen.has(item.productId)) {
@@ -667,7 +670,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       }
     });
     return acc;
-  }, {});
+  }, {}), [orders]);
 
   const handleSaveCustomer = (
     data: Omit<CustomerItem, "id" | "createdAt">,
@@ -710,7 +713,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     const highestNum = orders.reduce((max, o) => {
       const n = Number(o.orderNumber.replace(/\D/g, ""));
       return Number.isFinite(n) && n > max ? n : max;
-    }, 1054);
+    }, 0);
     setOrders((prev) => [
       {
         ...order,
@@ -806,7 +809,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   };
 
   const resolvedSiteTheme = resolveEffectiveSiteTheme(siteThemes, manualSiteThemeId, themeClock);
-  const cashflow=monthlyCashflow(incomes,expenses,themeClock);
+  const cashflow=useMemo(() => monthlyCashflow(incomes,expenses,themeClock), [incomes,expenses,themeClock]);
 
   const value: WorkspaceValue = {
     ready:!!readyUserId, readyUserId, saving, loadData,
@@ -837,6 +840,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       ),
       "financeiro-visao-geral": (
         <FinanceOverviewPage
+          now={themeClock}
           incomes={incomes}
           expenses={expenses}
           monthlyCashflow={cashflow}
@@ -847,6 +851,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       ),
       "financeiro-entradas": (
         <FinanceIncomesPage
+          now={themeClock}
           incomes={incomes}
           categories={settings.incomeCategories}
           onUpdateCategories={(next) =>
@@ -861,6 +866,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       ),
       "financeiro-saidas": (
         <FinanceExpensesPage
+          now={themeClock}
           expenses={expenses}
           registeredExpenses={registeredExpenses}
           suppliers={suppliers}
@@ -924,7 +930,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         <ReportsPage
           monthlyCashflow={cashflow}
           registeredExpenses={registeredExpenses}
-          products={products}
+          orders={orders}
+          expenses={expenses}
+          now={themeClock}
         />
       ),
       configuracoes: (

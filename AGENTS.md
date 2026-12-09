@@ -35,7 +35,7 @@ use the editor.
 
 - Keep original screen implementations under `src/features/gevga/screens` and route ownership in TanStack leaf files; this preserves the source experience without importing its Vite bootstrap or page switcher.
 - Mount the shared workspace provider in the root layout; authenticated Query loaders hydrate it and transactional, revision-checked diffs persist explicit edits without seeding demo records.
-- Compute dashboard financial indicators through the shared cashflow utility using paid records and the workspace clock; this keeps indicators aligned with the chart without fabricated base balances.
+- Compute dashboard and financial overview indicators through the shared cashflow utility using paid records and the workspace clock; this keeps indicators aligned with the chart without fabricated base balances.
 - Store source photos as Lovable asset pointers and use their CDN URLs; source-only `/src/assets` URLs do not survive publication.
 - Preserve the imported appearance system and its source-compatible Button variant; migration should not redesign the original controls.
 - Anchor mobile panel navigation to the viewport and reserve its safe-area-inclusive height in the scroll container; browser chrome and scrolling must not push navigation outside the screen.
@@ -44,3 +44,8 @@ use the editor.
 - Public reads use invoker views over publication-only projection tables; private costs and customer/financial data never enter those projections.
 - Keep seasonal theme IDs owner-namespaced and normalize nested history/item relationships through the persistence adapter; this prevents cross-owner references and preserves source screen types.
 - Upload product photos only after the bucket is public and the owner session is verified; never persist data URLs or temporary signed URLs as catalog photos.
+
+- Lazy-load panel screens and memoize workspace-derived aggregates; only the active screen needs its code and repeat renders must not rescan unchanged records.
+- Delay snapshot encoding until a debounced explicit edit and serialize saves using the confirmed revision; in-flight edits must receive a subsequent save without disabling the page.
+- Derive report categories from paid expenses and rank recorded units from completed orders in the selected period; historical per-product revenue/margins are omitted because orders contain no line-level financial history.
+- Keep runtime defaults separate from test fixtures and index child persistence rows by parent before decoding; no sample records enter the app bundle and relationship assembly stays linear.
