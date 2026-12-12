@@ -1,5 +1,9 @@
 # Migration roadmap
 
+## Available product colors
+- [ ] Add optional multiple colors to product creation/editing, persist them, and show them in the catalog and storefront.
+- [ ] Verify save, edit, reload, and mobile rendering with real authenticated access.
+
 ## Mobile panel navigation
 - [x] Fix bottom navigation to the viewport, preserve safe areas, and verify scrolling, page changes, reload, and eight portrait/landscape sizes with an authenticated session.
 
