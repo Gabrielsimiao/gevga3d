@@ -703,6 +703,11 @@ export function PublicStorefront({
                           >
                             {product.description}
                           </p>
+                          {!!product.availableColors?.length && (
+                            <p className="text-xs break-words">
+                              Cores disponíveis: {product.availableColors.join(", ")}
+                            </p>
+                          )}
                         </div>
 
                         <div
@@ -1049,6 +1054,11 @@ export function PublicStorefront({
                 <p className="text-sm leading-relaxed" style={{ color: p.textMuted }}>
                   {detailProduct.description}
                 </p>
+                {!!detailProduct.availableColors?.length && (
+                  <p className="text-sm break-words">
+                    Cores disponíveis: {detailProduct.availableColors.join(", ")}
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">

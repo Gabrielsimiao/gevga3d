@@ -25,6 +25,7 @@ import { formatCurrency } from "../utils/format";
 import { useServerFn } from '@tanstack/react-start';
 import { supabase } from '@/integrations/supabase/client';
 import { canUploadPublicImage } from '../workspace.functions';
+import { parseProductColors } from '../utils/product-colors';
 
 type StorefrontVisibilityFilter = "todos" | "vitrine-ativos" | "vitrine-ocultos";
 
@@ -77,6 +78,7 @@ export function ProductsPage({
   // Form fields
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [availableColors, setAvailableColors] = useState("");
   const [category, setCategory] = useState(categories[0]?.name || "Organização");
   const [imageUrl, setImageUrl] = useState("");
   const [productionCost, setProductionCost] = useState("");
@@ -150,6 +152,7 @@ export function ProductsPage({
     setEditingProduct(null);
     setName("");
     setDescription("");
+    setAvailableColors("");
     setCategory(categories[0]?.name || "Organização");
     setImageUrl("");
     setProductionCost("");
@@ -165,6 +168,7 @@ export function ProductsPage({
     setEditingProduct(product);
     setName(product.name);
     setDescription(product.description);
+    setAvailableColors((product.availableColors ?? []).join(", "));
     setCategory(product.category || categories[0]?.name || "Organização");
     setImageUrl(product.imageUrl || "");
     setProductionCost(String(product.productionCost));
@@ -217,6 +221,7 @@ export function ProductsPage({
       ...optionalField("imageUrl", imageUrl.trim() || undefined),
       description: description.trim() || "Produto impresso em 3D sob medida.",
       category,
+      availableColors: parseProductColors(availableColors),
       productionCost: parsedCost || 0,
       salePrice: parsedPrice || 0,
       status,
@@ -620,6 +625,12 @@ export function ProductsPage({
                       {product.description}
                     </p>
 
+                    {!!product.availableColors?.length && (
+                      <p className="mt-2 text-xs text-muted-foreground break-words">
+                        Cores: {product.availableColors.join(", ")}
+                      </p>
+                    )}
+
                     <div className="mt-2 sm:mt-3 flex items-center gap-1.5 text-[11px] sm:text-xs">
                       {product.visibleInStorefront ? (
                         <span className="inline-flex items-center gap-1 sm:gap-1.5 text-emerald-700 font-medium">
@@ -766,6 +777,11 @@ export function ProductsPage({
                         <p className="text-sm font-semibold text-slate-900 leading-snug">
                           {product.name}
                         </p>
+                        {!!product.availableColors?.length && (
+                          <p className="mt-1 text-xs text-muted-foreground break-words">
+                            Cores: {product.availableColors.join(", ")}
+                          </p>
+                        )}
                         <p className="text-xs text-slate-500 mt-0.5 inline-flex items-center gap-1.5">
                           <span
                             className="w-2 h-2 rounded-full shrink-0"
@@ -846,6 +862,20 @@ export function ProductsPage({
           </div>
 
           {/* Imagem do produto */}
+          <div>
+            <label htmlFor="product-available-colors" className="block text-xs font-medium text-foreground mb-1.5">
+              Cores disponíveis (opcional)
+            </label>
+            <input
+              id="product-available-colors"
+              type="text"
+              value={availableColors}
+              onChange={(e) => setAvailableColors(e.target.value)}
+              placeholder="Ex.: Preto, Branco, Azul"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-input bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
           <div className="space-y-2">
             <label className="block text-xs font-medium text-slate-700">Imagem do produto</label>
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/60">

@@ -123,6 +123,7 @@ export interface ProductItem {
   description: string;
   category: string;
   material?: string;
+  availableColors?: string[];
   productionCost: number;
   salePrice: number;
   status: ProductStatus;

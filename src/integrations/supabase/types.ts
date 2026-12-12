@@ -492,6 +492,7 @@ export type Database = {
       }
       products: {
         Row: {
+          available_colors: string[]
           category: string
           created_at: string
           description: string
@@ -510,6 +511,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          available_colors?: string[]
           category?: string
           created_at?: string
           description?: string
@@ -527,6 +529,7 @@ export type Database = {
           weight_grams?: number
         }
         Update: {
+          available_colors?: string[]
           category?: string
           created_at?: string
           description?: string
@@ -754,6 +757,7 @@ export type Database = {
       }
       storefront_product_data: {
         Row: {
+          available_colors: string[]
           category: string | null
           description: string | null
           estimated_print_time: string | null
@@ -768,6 +772,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          available_colors?: string[]
           category?: string | null
           description?: string | null
           estimated_print_time?: string | null
@@ -781,6 +786,7 @@ export type Database = {
           weight_grams?: number | null
         }
         Update: {
+          available_colors?: string[]
           category?: string | null
           description?: string | null
           estimated_print_time?: string | null
@@ -906,6 +912,7 @@ export type Database = {
     Views: {
       storefront_products: {
         Row: {
+          available_colors: string[] | null
           category: string | null
           description: string | null
           estimated_print_time: string | null
@@ -920,6 +927,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          available_colors?: string[] | null
           category?: string | null
           description?: string | null
           estimated_print_time?: string | null
@@ -933,6 +941,7 @@ export type Database = {
           weight_grams?: number | null
         }
         Update: {
+          available_colors?: string[] | null
           category?: string | null
           description?: string | null
           estimated_print_time?: string | null
