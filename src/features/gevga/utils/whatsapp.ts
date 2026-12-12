@@ -11,6 +11,15 @@ export interface StorefrontOrderItem {
   product: ProductItem;
   quantity: number;
   note?: string;
+  color?: string;
+}
+
+export function addStorefrontOrderItem(items: StorefrontOrderItem[], incoming: StorefrontOrderItem): StorefrontOrderItem[] {
+  const index = items.findIndex(item => item.product.id === incoming.product.id
+    && (item.color || "").trim() === (incoming.color || "").trim()
+    && (item.note || "").trim() === (incoming.note || "").trim());
+  return index < 0 ? [...items, incoming] : items.map((item, i) =>
+    i === index ? { ...item, quantity: item.quantity + incoming.quantity } : item);
 }
 
 export interface StorefrontOrderDetails {
@@ -48,8 +57,11 @@ export function formatCartWhatsAppMessage({
     lines.push(
       `${index + 1}. *${item.quantity}x ${item.product.name}* — ${formatCurrency(subtotal)} (${formatCurrency(item.product.salePrice)}/un)`,
     );
+    if (item.color?.trim()) {
+      lines.push(`   • Cor: ${item.color.trim()}`);
+    }
     if (item.note?.trim()) {
-      lines.push(`   • Detalhe/cor: ${item.note.trim()}`);
+      lines.push(`   • Observação: ${item.note.trim()}`);
     }
   });
 
@@ -80,10 +92,11 @@ export function formatSingleProductWhatsAppMessage(
   product: ProductItem,
   quantity: number = 1,
   note?: string,
+  color?: string,
 ): string {
   return formatCartWhatsAppMessage({
     brandName,
-    items: [{ product, quantity, ...(note === undefined ? {} : { note }) }],
+    items: [{ product, quantity, ...(note === undefined ? {} : { note }), ...(color === undefined ? {} : { color }) }],
   });
 }
 

@@ -1,3 +1,4 @@
+import { useHydrated } from "@tanstack/react-router";
 import { optionalField } from "@/features/gevga/utils/optional";
 import { Button } from "@/components/ui/button";
 import React, { useEffect, useMemo, useState } from "react";
@@ -17,6 +18,7 @@ import {
 import { ProductItem, SiteTheme } from "../../types";
 import { formatCurrency } from "../../utils/format";
 import {
+  addStorefrontOrderItem,
   buildWhatsAppLink,
   formatCartWhatsAppMessage,
   formatCustomQuoteWhatsAppMessage,
@@ -44,12 +46,14 @@ export function PublicStorefront({
   viewportMode = "desktop",
   isPreview = false,
 }: PublicStorefrontProps) {
+  const hydrated = useHydrated();
   const [selectedCategory, setSelectedCategory] = useState<string>("Todos");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [bagItems, setBagItems] = useState<StorefrontOrderItem[]>([]);
   const [bagOpen, setBagOpen] = useState<boolean>(false);
   const [detailProduct, setDetailProduct] = useState<ProductItem | null>(null);
   const [detailQty, setDetailQty] = useState<number>(1);
+  const [detailColor, setDetailColor] = useState<string>("");
   const [detailNote, setDetailNote] = useState<string>("");
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
 
@@ -160,19 +164,17 @@ export function PublicStorefront({
     quantity: number = 1,
     note?: string,
     openDrawerAfter: boolean = false,
+    color?: string,
   ) => {
-    setBagItems((prev) => {
-      const existingIndex = prev.findIndex(
-        (item) =>
-          item.product.id === product.id && (item.note || "").trim() === (note || "").trim(),
-      );
-      if (existingIndex >= 0) {
-        return prev.map((item, idx) =>
-          idx === existingIndex ? { ...item, quantity: item.quantity + quantity } : item,
-        );
-      }
-      return [...prev, { product, quantity, ...optionalField("note", note?.trim() || undefined) }];
-    });
+    if (product.availableColors?.length && !product.availableColors.includes(color || "")) {
+      openProductModal(product);
+      return;
+    }
+    setBagItems(prev => addStorefrontOrderItem(prev, {
+      product, quantity,
+      ...optionalField("note", note?.trim() || undefined),
+      ...optionalField("color", color || undefined),
+    }));
 
     setBagPulseKey((k) => k + 1);
     setJustAddedId(product.id);
@@ -201,6 +203,7 @@ export function PublicStorefront({
     setDetailProduct(product);
     setDetailQty(1);
     setDetailNote("");
+    setDetailColor("");
   };
 
   const handlePreviewAwareWhatsAppClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -728,6 +731,7 @@ export function PublicStorefront({
                               variant="migration"
                               size="migration"
                               type="button"
+                              disabled={!hydrated}
                               onClick={() => handleAddToBag(product, 1)}
                               title="Adicionar ao pedido"
                               className={`storefront-btn-secondary min-h-[44px] sm:min-h-[40px] px-3 py-2 ${btnShape} border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
@@ -753,10 +757,17 @@ export function PublicStorefront({
                             </Button>
 
                             <a
-                              href={directWhatsAppUrl}
+                              href={product.availableColors?.length ? "#vitrine-catalogo" : directWhatsAppUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              onClick={handlePreviewAwareWhatsAppClick}
+                              onClick={(event) => {
+                                if (product.availableColors?.length) {
+                                  event.preventDefault();
+                                  openProductModal(product);
+                                } else {
+                                  handlePreviewAwareWhatsAppClick(event);
+                                }
+                              }}
                               className={`storefront-btn-primary min-h-[44px] sm:min-h-[40px] px-3.5 py-2 ${btnShape} text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap`}
                               style={{
                                 backgroundColor: p.primary,
@@ -1061,6 +1072,21 @@ export function PublicStorefront({
                 )}
               </div>
 
+              {!!detailProduct.availableColors?.length && (
+                <div>
+                  <label htmlFor="order-product-color" className="block text-xs font-medium mb-1.5" style={{ color: p.textMuted }}>
+                    Cor do produto
+                  </label>
+                  <select id="order-product-color" value={detailColor} onChange={event => setDetailColor(event.target.value)}
+                    className={`w-full min-h-[44px] px-3.5 py-2 ${btnShape} border text-sm`}
+                    style={{ backgroundColor: p.surfaceBg, borderColor: p.border, color: p.textPrimary }}>
+                    <option value="">Selecione uma cor</option>
+                    {detailProduct.availableColors.map(color => <option key={color} value={color}>{color}</option>)}
+                  </select>
+                  {!detailColor && <p className="text-xs mt-1.5" style={{ color: p.textMuted }}>Escolha a cor para continuar seu pedido.</p>}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                 <div>
                   <label
@@ -1104,16 +1130,18 @@ export function PublicStorefront({
 
                 <div className="sm:col-span-2">
                   <label
+                    htmlFor="order-product-note"
                     className="block text-xs font-medium mb-1.5"
                     style={{ color: p.textMuted }}
                   >
-                    Cor ou observação (opcional)
+                    Observação (opcional)
                   </label>
                   <input
                     type="text"
+                    id="order-product-note"
                     value={detailNote}
                     onChange={(e) => setDetailNote(e.target.value)}
-                    placeholder="Ex.: Preto fosco, encaixe 20mm..."
+                    placeholder="Ex.: Encaixe 20mm..."
                     className={`w-full min-h-[44px] px-3.5 py-2 ${btnShape} border text-sm focus:outline-none`}
                     style={{
                       backgroundColor: p.surfaceBg,
@@ -1135,8 +1163,9 @@ export function PublicStorefront({
                   variant="migration"
                   size="migration"
                   type="button"
+                  disabled={!!detailProduct.availableColors?.length && !detailColor}
                   onClick={() => {
-                    handleAddToBag(detailProduct, detailQty, detailNote, true);
+                    handleAddToBag(detailProduct, detailQty, detailNote, true, detailColor);
                     setDetailProduct(null);
                   }}
                   className={`min-h-[46px] flex-1 px-4 py-2.5 ${btnShape} border text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer`}
@@ -1151,17 +1180,27 @@ export function PublicStorefront({
                 </Button>
 
                 <a
-                  href={buildWhatsAppLink(
+                  href={detailProduct.availableColors?.length && !detailColor ? undefined : buildWhatsAppLink(
                     formatSingleProductWhatsAppMessage(
                       storeName,
                       detailProduct,
                       detailQty,
                       detailNote,
+                      detailColor || undefined,
                     ),
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={handlePreviewAwareWhatsAppClick}
+                  role="link"
+                  tabIndex={detailProduct.availableColors?.length && !detailColor ? -1 : 0}
+                  aria-disabled={!!detailProduct.availableColors?.length && !detailColor}
+                  onClick={event => {
+                    if (detailProduct.availableColors?.length && !detailColor) {
+                      event.preventDefault();
+                      return;
+                    }
+                    handlePreviewAwareWhatsAppClick(event);
+                  }}
                   className={`storefront-btn-primary min-h-[46px] flex-1 px-4 py-2.5 ${btnShape} text-sm font-semibold inline-flex items-center justify-center gap-2`}
                   style={{
                     backgroundColor: p.primary,
@@ -1320,6 +1359,7 @@ export function PublicStorefront({
                             </Button>
                           </div>
 
+                          {item.color && <p className="text-xs leading-snug" style={{ color: p.textMuted }}>Cor: {item.color}</p>}
                           {item.note && (
                             <p className="text-xs leading-snug" style={{ color: p.textMuted }}>
                               Obs.: {item.note}

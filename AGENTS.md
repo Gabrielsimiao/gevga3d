@@ -50,3 +50,5 @@ use the editor.
 - Derive report categories from paid expenses and rank recorded units from completed orders in the selected period; historical per-product revenue/margins are omitted because orders contain no line-level financial history.
 - Keep runtime defaults separate from test fixtures and index child persistence rows by parent before decoding; no sample records enter the app bundle and relationship assembly stays linear.
 - Store available product colors as an optional list mapped to a database array and included in the public projection; this preserves named colors across edits without exposing private fields.
+
+- Track selected color separately from notes in storefront order items and merge only matching product/color/note variants; direct and bag WhatsApp orders must preserve each chosen color.

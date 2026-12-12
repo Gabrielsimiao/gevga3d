@@ -31,3 +31,7 @@
 - [x] Replace simulated financial/report values and frozen dates, including payment forms and supplier histories; preserve real records.
 - [x] Lazy-load screens, separate runtime defaults from fixtures, index child rows, memoize aggregates, and serialize nonblocking debounced saves.
 - [x] Pass 29 regression tests; verify authenticated mobile/desktop pages, report filters, and edits during delayed saves persisting after reload.
+
+## Order color selection
+- [x] Add available-color selection to product orders and WhatsApp messages, keeping different colors separate in the bag.
+- [x] Verify direct order links and bag checkout messages on desktop/mobile with reduced motion; 37 regression tests passed. No WhatsApp messages sent.
