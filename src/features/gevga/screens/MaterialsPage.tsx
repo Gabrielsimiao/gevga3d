@@ -7,6 +7,7 @@ import { PriceHistoryChart } from "../components/charts/PriceHistoryChart";
 import { SupplierSelector } from "../components/finance/SupplierSelector";
 import { FilamentType, MaterialItem, SupplierItem } from "../types";
 import { formatCurrency, formatDateBR, formatWeight } from "../utils/format";
+import { materialStockPercent } from "../utils/material-stock";
 
 interface MaterialsPageProps {
   materials: MaterialItem[];
@@ -196,6 +197,7 @@ export function MaterialsPage({
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
           {filtered.map((mat) => {
             const isLowStock = mat.availableStockGrams < mat.minStockGrams;
+            const stockPercent = materialStockPercent(mat);
             return (
               <div
                 key={mat.id}
@@ -249,16 +251,13 @@ export function MaterialsPage({
                           {formatWeight(mat.availableStockGrams)}
                         </span>
                       </div>
-                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-label={`Estoque de ${mat.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={stockPercent}>
                         <div
                           className={`h-full rounded-full ${
                             isLowStock ? "bg-amber-500" : "bg-blue-600"
                           }`}
                           style={{
-                            width: `${Math.min(
-                              100,
-                              Math.round((mat.availableStockGrams / 3000) * 100),
-                            )}%`,
+                            width: `${stockPercent}%`,
                           }}
                         />
                       </div>

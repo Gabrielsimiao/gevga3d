@@ -52,3 +52,4 @@ use the editor.
 - Store available product colors as an optional list mapped to a database array and included in the public projection; this preserves named colors across edits without exposing private fields.
 
 - Track selected color separately from notes in storefront order items and merge only matching product/color/note variants; direct and bag WhatsApp orders must preserve each chosen color.
+- Calculate material stock bars from purchased roll quantities and package weight, falling back to one package without history; unused stock must not be compared to a fixed demo capacity.

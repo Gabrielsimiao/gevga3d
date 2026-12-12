@@ -1,5 +1,8 @@
 # Migration roadmap
 
+## Material stock bar
+- [x] Replace fixed capacity with recorded purchased weight; 43 tests passed, including full unused stock and partial consumption. Real material checked on desktop/mobile without changing records.
+
 ## Available product colors
 - [x] Add optional multiple colors to product creation/editing, persist them, and show them in the catalog and storefront.
 - [x] Verify save, edit, reload, and mobile rendering with real authenticated access; verify public product details and remove test products; all 32 tests passed.
