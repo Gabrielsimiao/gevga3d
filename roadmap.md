@@ -25,7 +25,7 @@
 - [x] Verify transactional database persistence, owner isolation, and public filtering with rollback tests; verify signed-out access and storefront on desktop/mobile.
 - [x] Add password-only first screen and second fixed-password screen with server validation.
 - [x] Activate and verify two-password access without manual account registration — both configured credentials open the panel, reload retains access, and sign-out revokes it.
-- [ ] Enable public product-image uploads — workspace policy blocks public buckets; needs owner permission setting and bucket made public.
+- [x] Enable public product-image uploads — owner released the workspace policy; bucket is public, authenticated upload and unauthenticated image retrieval passed in the running app; test image removed without changing products.
 
 ## Real-data audit and performance
 - [x] Replace simulated financial/report values and frozen dates, including payment forms and supplier histories; preserve real records.
