@@ -41,3 +41,7 @@
 ## Order color selection
 - [x] Add available-color selection to product orders and WhatsApp messages, keeping different colors separate in the bag.
 - [x] Verify direct order links and bag checkout messages on desktop/mobile with reduced motion; 37 regression tests passed. No WhatsApp messages sent.
+
+## Material consumption
+- [ ] Add debit validation, persistent withdrawal history and material history display.
+- [ ] Test stock bounds, persistence and desktop/mobile debit flows.
