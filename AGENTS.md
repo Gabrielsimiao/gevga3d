@@ -53,3 +53,5 @@ use the editor.
 
 - Track selected color separately from notes in storefront order items and merge only matching product/color/note variants; direct and bag WhatsApp orders must preserve each chosen color.
 - Calculate material stock bars from purchased roll quantities and package weight, falling back to one package without history; unused stock must not be compared to a fixed demo capacity.
+
+- Apply material edits through shared state helpers preserving existing purchase history and stock thresholds; confirmed deletion removes only the selected material and its child purchase rows through the snapshot adapter.

@@ -1,7 +1,7 @@
 import { optionalField } from "@/features/gevga/utils/optional";
 import { Button } from "@/components/ui/button";
 import React, { useMemo, useState } from "react";
-import { AlertTriangle, History, Plus, Search, SlidersHorizontal } from "lucide-react";
+import { AlertTriangle, Edit3, History, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { Modal } from "../components/ui/Modal";
 import { PriceHistoryChart } from "../components/charts/PriceHistoryChart";
 import { SupplierSelector } from "../components/finance/SupplierSelector";
@@ -14,6 +14,8 @@ interface MaterialsPageProps {
   suppliers: SupplierItem[];
   supplierPurchaseCounts?: Record<string, number>;
   onAddMaterial: (mat: Omit<MaterialItem, "id" | "purchaseHistory">) => void;
+  onUpdateMaterial: (material: MaterialItem) => void;
+  onDeleteMaterial: (materialId: string) => void;
   onSaveSupplier: (data: Omit<SupplierItem, "id" | "createdAt">, editId?: string) => SupplierItem;
 }
 
@@ -24,6 +26,8 @@ export function MaterialsPage({
   suppliers,
   supplierPurchaseCounts = {},
   onAddMaterial,
+  onUpdateMaterial,
+  onDeleteMaterial,
   onSaveSupplier,
 }: MaterialsPageProps) {
   const [search, setSearch] = useState("");
@@ -32,6 +36,9 @@ export function MaterialsPage({
   const [createOpen, setCreateOpen] = useState(false);
   const [modalResetKey, setModalResetKey] = useState(0);
   const [selectedMaterial, setSelectedMaterial] = useState<MaterialItem | null>(null);
+
+  const [editingMaterial, setEditingMaterial] = useState<MaterialItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<MaterialItem | null>(null);
 
   // Form state
   const [name, setName] = useState("");
@@ -60,6 +67,7 @@ export function MaterialsPage({
   }, [materials, search, typeFilter]);
 
   const openCreateModal = () => {
+    setEditingMaterial(null);
     setName("");
     setFilamentType("PLA");
     setColorName("");
@@ -73,10 +81,25 @@ export function MaterialsPage({
     setCreateOpen(true);
   };
 
+  const openEditModal = (material: MaterialItem) => {
+    setEditingMaterial(material);
+    setName(material.name);
+    setFilamentType(material.filamentType);
+    setColorName(material.colorName);
+    setColorHex(material.colorHex);
+    setPackageWeightGrams(String(material.packageWeightGrams));
+    setPurchasePrice(String(material.purchasePrice));
+    setSupplierId(material.supplierId ?? "");
+    setSupplier(material.supplier);
+    setAvailableStockGrams(String(material.availableStockGrams));
+    setModalResetKey((k) => k + 1);
+    setCreateOpen(true);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    onAddMaterial({
+    const data: Omit<MaterialItem, "id" | "purchaseHistory"> = {
       name: name.trim(),
       filamentType,
       colorName: colorName.trim() || "Padrão",
@@ -86,8 +109,13 @@ export function MaterialsPage({
       ...optionalField("supplierId", supplierId || undefined),
       supplier: supplier.trim() || "Fornecedor padrão",
       availableStockGrams: Number(availableStockGrams) || 0,
-      minStockGrams: 800,
-    });
+      minStockGrams: editingMaterial?.minStockGrams ?? 800,
+    };
+    if (editingMaterial) {
+      onUpdateMaterial({ ...data, id: editingMaterial.id, purchaseHistory: editingMaterial.purchaseHistory });
+    } else {
+      onAddMaterial(data);
+    }
     setName("");
     setColorName("");
     setPurchasePrice("");
@@ -280,25 +308,37 @@ export function MaterialsPage({
                     <span>Histórico de compras</span>
                   </Button>
                 </div>
+                <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2">
+                  <Button variant="migration" size="migration" type="button"
+                    aria-label={`Editar material ${mat.name}`} onClick={() => openEditModal(mat)}
+                    className="min-h-[44px] flex-1 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 inline-flex items-center justify-center gap-2 cursor-pointer">
+                    <Edit3 className="w-4 h-4" /> Editar
+                  </Button>
+                  <Button variant="migration" size="migration" type="button"
+                    aria-label={`Excluir material ${mat.name}`} onClick={() => setDeleteTarget(mat)}
+                    className="min-h-[44px] flex-1 rounded-lg border border-rose-200 text-xs font-medium text-rose-600 inline-flex items-center justify-center gap-2 cursor-pointer">
+                    <Trash2 className="w-4 h-4" /> Excluir
+                  </Button>
+                </div>
               </div>
             );
           })}
         </div>
       )}
 
-      {/* Modal: Novo material */}
+      {/* Modal: Novo / editar material */}
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Novo material / filamento"
-        subtitle="Cadastre um filamento ou resina para controle de estoque e compras"
+        title={editingMaterial ? "Editar material / filamento" : "Novo material / filamento"}
+        subtitle={editingMaterial ? "Atualize o cadastro sem alterar o histórico de compras" : "Cadastre um filamento ou resina para controle de estoque e compras"}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label htmlFor="material-name" className="block text-xs font-medium text-slate-700 mb-1.5">
               Nome do material
             </label>
-            <input
+            <input id="material-name"
               type="text"
               required
               value={name}
@@ -310,10 +350,10 @@ export function MaterialsPage({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label htmlFor="material-type" className="block text-xs font-medium text-slate-700 mb-1.5">
                 Tipo de filamento
               </label>
-              <select
+              <select id="material-type"
                 value={filamentType}
                 onChange={(e) => setFilamentType(e.target.value as FilamentType)}
                 className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -337,6 +377,7 @@ export function MaterialsPage({
                   className="w-11 h-11 rounded-lg border border-slate-200 p-1 bg-white cursor-pointer shrink-0"
                 />
                 <input
+                  aria-label="Nome da cor"
                   type="text"
                   value={colorName}
                   onChange={(e) => setColorName(e.target.value)}
@@ -349,10 +390,10 @@ export function MaterialsPage({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label htmlFor="material-weight" className="block text-xs font-medium text-slate-700 mb-1.5">
                 Peso da embalagem (g)
               </label>
-              <input
+              <input id="material-weight"
                 type="number"
                 min="100"
                 value={packageWeightGrams}
@@ -362,10 +403,10 @@ export function MaterialsPage({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label htmlFor="material-price" className="block text-xs font-medium text-slate-700 mb-1.5">
                 Preço de compra (R$)
               </label>
-              <input
+              <input id="material-price"
                 type="number"
                 step="0.01"
                 min="0"
@@ -378,10 +419,10 @@ export function MaterialsPage({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label htmlFor="material-stock" className="block text-xs font-medium text-slate-700 mb-1.5">
                 Estoque disponível (g)
               </label>
-              <input
+              <input id="material-stock"
                 type="number"
                 min="0"
                 value={availableStockGrams}
@@ -425,10 +466,29 @@ export function MaterialsPage({
               type="submit"
               className="min-h-[44px] px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium cursor-pointer"
             >
-              Salvar material
+              {editingMaterial ? "Salvar alterações" : "Salvar material"}
             </Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)}
+        title="Excluir material / filamento" subtitle="Confirme antes de remover o cadastro" maxWidthClass="sm:max-w-md">
+        {deleteTarget && <div className="space-y-4">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 space-y-2">
+            <p className="text-sm font-semibold text-slate-900">{deleteTarget.name}</p>
+            <p className="text-sm text-slate-700">O material e seu histórico de compras serão excluídos definitivamente. Essa ação não pode ser desfeita.</p>
+            <p className="text-xs text-slate-600">Produtos, pedidos e lançamentos financeiros não serão alterados.</p>
+          </div>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+            <Button variant="migration" size="migration" type="button" onClick={() => setDeleteTarget(null)}
+              className="min-h-[44px] rounded-xl border border-slate-200 px-4 text-sm cursor-pointer">Cancelar</Button>
+            <Button variant="migration" size="migration" type="button" onClick={() => {
+              onDeleteMaterial(deleteTarget.id);
+              setDeleteTarget(null);
+            }} className="min-h-[44px] rounded-xl bg-rose-600 px-4 text-sm font-medium text-white cursor-pointer">Confirmar exclusão</Button>
+          </div>
+        </div>}
       </Modal>
 
       {/* Modal: Histórico de compras e variação de preço do material */}

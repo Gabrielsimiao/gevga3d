@@ -56,6 +56,7 @@ import { saveWorkspace } from './workspace.functions';
 import { revokePanelSession } from './login.functions';
 import { storefrontQuery } from './queries';
 import { createWorkspaceEncoder, decodeWorkspace, decodeRow, diffSnapshots, publicProduct, emptySnapshot, WORKSPACE_TABLES, type DbSnapshot, type WorkspaceState } from './persistence';
+import { updateMaterial, deleteMaterial } from './utils/material-management';
 import { monthlyCashflow } from './utils/cashflow';
 
 interface WorkspaceValue {
@@ -630,6 +631,15 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     triggerSaveConfetti();
   };
 
+  const handleUpdateMaterial = (material: MaterialItem) => {
+    setMaterials((prev) => updateMaterial(prev, material));
+    triggerSaveConfetti();
+  };
+
+  const handleDeleteMaterial = (materialId: string) => {
+    setMaterials((prev) => deleteMaterial(prev, materialId));
+  };
+
   const handleAddProduct = (prod: Omit<ProductItem, "id">) => {
     setProducts((prev) => [{ ...prod, id: crypto.randomUUID() }, ...prev]);
     triggerSaveConfetti();
@@ -894,6 +904,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           suppliers={suppliers}
           supplierPurchaseCounts={supplierPurchaseCounts}
           onAddMaterial={handleAddMaterial}
+          onUpdateMaterial={handleUpdateMaterial}
+          onDeleteMaterial={handleDeleteMaterial}
           onSaveSupplier={handleSaveSupplier}
         />
       ),

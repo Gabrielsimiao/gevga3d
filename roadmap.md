@@ -1,5 +1,8 @@
 # Migration roadmap
 
+## Material editing and deletion
+- [x] Add editing with purchase-history preservation and confirmed deletion; 46 tests passed and authenticated desktop/mobile checks confirmed edit, reload, cancellation and deletion. Test material removed.
+
 ## Material stock bar
 - [x] Replace fixed capacity with recorded purchased weight; 43 tests passed, including full unused stock and partial consumption. Real material checked on desktop/mobile without changing records.
 
