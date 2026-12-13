@@ -99,6 +99,13 @@ export interface MaterialPurchaseRecord {
   notes?: string;
 }
 
+export interface MaterialConsumptionRecord {
+  id: string;
+  date: string;
+  reason: string;
+  grams: number;
+}
+
 export interface MaterialItem {
   id: string;
   name: string;
@@ -112,6 +119,7 @@ export interface MaterialItem {
   availableStockGrams: number;
   minStockGrams: number;
   purchaseHistory: MaterialPurchaseRecord[];
+  consumptionHistory?: MaterialConsumptionRecord[];
 }
 
 export type ProductStatus = "Ativo" | "Sob encomenda" | "Inativo";

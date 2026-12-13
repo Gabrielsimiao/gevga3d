@@ -43,5 +43,5 @@
 - [x] Verify direct order links and bag checkout messages on desktop/mobile with reduced motion; 37 regression tests passed. No WhatsApp messages sent.
 
 ## Material consumption
-- [ ] Add debit validation, persistent withdrawal history and material history display.
-- [ ] Test stock bounds, persistence and desktop/mobile debit flows.
+- [x] Add debit validation, persistent withdrawal history and material history display; stock/history saved together under existing owner access rules.
+- [x] Pass 54 tests and authenticated desktop/mobile checks for invalid quantities, cancellation, progress updates, reload and withdrawal history; temporary material removed and real stock unchanged.

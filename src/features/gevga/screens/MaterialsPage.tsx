@@ -8,6 +8,7 @@ import { SupplierSelector } from "../components/finance/SupplierSelector";
 import { FilamentType, MaterialItem, SupplierItem } from "../types";
 import { formatCurrency, formatDateBR, formatWeight } from "../utils/format";
 import { materialStockPercent } from "../utils/material-stock";
+import { validateMaterialDebit } from "../utils/material-consumption";
 
 interface MaterialsPageProps {
   materials: MaterialItem[];
@@ -16,6 +17,7 @@ interface MaterialsPageProps {
   onAddMaterial: (mat: Omit<MaterialItem, "id" | "purchaseHistory">) => void;
   onUpdateMaterial: (material: MaterialItem) => void;
   onDeleteMaterial: (materialId: string) => void;
+  onDebitMaterial: (materialId: string, reason: string, grams: number) => void;
   onSaveSupplier: (data: Omit<SupplierItem, "id" | "createdAt">, editId?: string) => SupplierItem;
 }
 
@@ -28,6 +30,7 @@ export function MaterialsPage({
   onAddMaterial,
   onUpdateMaterial,
   onDeleteMaterial,
+  onDebitMaterial,
   onSaveSupplier,
 }: MaterialsPageProps) {
   const [search, setSearch] = useState("");
@@ -39,6 +42,13 @@ export function MaterialsPage({
 
   const [editingMaterial, setEditingMaterial] = useState<MaterialItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MaterialItem | null>(null);
+  const [debitMaterialId, setDebitMaterialId] = useState<string | null>(null);
+  const [debitReason, setDebitReason] = useState("");
+  const [debitGrams, setDebitGrams] = useState("");
+  const debitTarget = materials.find(material => material.id === debitMaterialId);
+  const debitError = debitTarget && debitGrams !== ""
+    ? validateMaterialDebit(debitTarget.availableStockGrams, Number(debitGrams)) : null;
+  const historyMaterial = materials.find(material => material.id === selectedMaterial?.id);
 
   // Form state
   const [name, setName] = useState("");
@@ -293,7 +303,7 @@ export function MaterialsPage({
                   </div>
                 </div>
 
-                <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-slate-100 flex items-center justify-between">
+                <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1">
                   <span className="text-xs text-slate-400">
                     {mat.purchaseHistory.length} compra(s) registrada(s)
                   </span>
@@ -305,7 +315,12 @@ export function MaterialsPage({
                     className="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium text-blue-600 hover:bg-blue-50 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <History className="w-3.5 h-3.5" />
-                    <span>Histórico de compras</span>
+                    <span>Histórico</span>
+                  </Button>
+                  <Button variant="migration" size="migration" type="button"
+                    onClick={() => { setDebitMaterialId(mat.id); setDebitReason(""); setDebitGrams(""); }}
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium text-blue-600 hover:bg-blue-50 cursor-pointer">
+                    Debitar
                   </Button>
                 </div>
                 <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2">
@@ -472,12 +487,46 @@ export function MaterialsPage({
         </form>
       </Modal>
 
+      <Modal open={Boolean(debitTarget)} onClose={() => setDebitMaterialId(null)}
+        title={debitTarget ? `Debitar — ${debitTarget.name}` : "Debitar filamento"}
+        subtitle="Registre a quantidade de filamento usada" maxWidthClass="sm:max-w-md">
+        {debitTarget && <form className="space-y-4" onSubmit={event => {
+          event.preventDefault();
+          if (debitGrams === "" || validateMaterialDebit(debitTarget.availableStockGrams, Number(debitGrams))) return;
+          onDebitMaterial(debitTarget.id, debitReason, Number(debitGrams));
+          setDebitMaterialId(null);
+        }}>
+          <p className="text-sm text-slate-600">Estoque disponível: <strong>{debitTarget.availableStockGrams.toLocaleString("pt-BR")} g</strong></p>
+          <div>
+            <label htmlFor="debit-reason" className="block text-xs font-medium text-slate-700 mb-1.5">Nome / Motivo</label>
+            <input id="debit-reason" type="text" value={debitReason} onChange={event => setDebitReason(event.target.value)}
+              placeholder="Ex.: nome da peça, pedido ou teste"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label htmlFor="debit-grams" className="block text-xs font-medium text-slate-700 mb-1.5">Gramas usadas (g)</label>
+            <input id="debit-grams" type="number" required min="0.000001" step="any" max={debitTarget.availableStockGrams}
+              value={debitGrams} onChange={event => setDebitGrams(event.target.value)} aria-describedby="debit-feedback"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 font-mono text-sm" />
+          </div>
+          <p id="debit-feedback" role={debitError ? "alert" : undefined} className={`text-sm ${debitError ? "text-rose-600" : "text-slate-600"}`}>
+            {debitError ?? `Após o débito: ${(debitTarget.availableStockGrams - (Number(debitGrams) || 0)).toLocaleString("pt-BR")} g`}
+          </p>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+            <Button variant="migration" size="migration" type="button" onClick={() => setDebitMaterialId(null)}
+              className="min-h-[44px] px-4 rounded-xl border border-slate-200 text-sm cursor-pointer">Cancelar</Button>
+            <Button variant="migration" size="migration" type="submit" disabled={debitGrams === "" || Boolean(debitError)}
+              className="min-h-[44px] px-4 rounded-xl bg-blue-600 text-white text-sm font-medium disabled:opacity-50 cursor-pointer">Confirmar débito</Button>
+          </div>
+        </form>}
+      </Modal>
+
       <Modal open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)}
         title="Excluir material / filamento" subtitle="Confirme antes de remover o cadastro" maxWidthClass="sm:max-w-md">
         {deleteTarget && <div className="space-y-4">
           <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 space-y-2">
             <p className="text-sm font-semibold text-slate-900">{deleteTarget.name}</p>
-            <p className="text-sm text-slate-700">O material e seu histórico de compras serão excluídos definitivamente. Essa ação não pode ser desfeita.</p>
+            <p className="text-sm text-slate-700">O material e seus históricos de compras e retiradas serão excluídos definitivamente. Essa ação não pode ser desfeita.</p>
             <p className="text-xs text-slate-600">Produtos, pedidos e lançamentos financeiros não serão alterados.</p>
           </div>
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
@@ -496,13 +545,14 @@ export function MaterialsPage({
         open={!!selectedMaterial}
         onClose={() => setSelectedMaterial(null)}
         title={selectedMaterial ? `Histórico — ${selectedMaterial.name}` : "Histórico"}
-        subtitle="Variações de preço por embalagem e compras anteriores"
+        subtitle="Compras e retiradas de filamento"
         maxWidthClass="sm:max-w-xl"
       >
-        {selectedMaterial && (
+        {historyMaterial && (
           <div className="space-y-5">
+            <h3 className="text-sm font-semibold text-slate-900">Histórico de compras</h3>
             <PriceHistoryChart
-              points={selectedMaterial.purchaseHistory.map((h) => ({
+              points={historyMaterial.purchaseHistory.map((h) => ({
                 date: h.date,
                 value: h.unitPrice,
               }))}
@@ -510,7 +560,7 @@ export function MaterialsPage({
             />
 
             <div className="pt-4 border-t border-slate-100 divide-y divide-slate-100">
-              {[...selectedMaterial.purchaseHistory]
+              {[...historyMaterial.purchaseHistory]
                 .sort((a, b) => b.date.localeCompare(a.date))
                 .map((rec) => (
                   <div key={rec.id} className="py-3 flex items-center justify-between gap-3">
@@ -528,6 +578,19 @@ export function MaterialsPage({
                   </div>
                 ))}
             </div>
+            <section className="border-t border-slate-100 pt-4 space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900">Histórico de retiradas / consumo</h3>
+              {!(historyMaterial.consumptionHistory?.length) && <p className="text-sm text-slate-500">Nenhuma retirada registrada.</p>}
+              {[...(historyMaterial.consumptionHistory ?? [])].sort((a, b) => b.date.localeCompare(a.date)).map(record => (
+                <div key={record.id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-3">
+                  <div className="min-w-0">
+                    <p className="text-xs text-slate-500">{new Date(record.date).toLocaleString("pt-BR")}</p>
+                    <p className="text-sm text-slate-800 break-words">{record.reason || "Sem motivo informado"}</p>
+                  </div>
+                  <span className="text-sm font-mono font-semibold text-slate-900 shrink-0">−{record.grams.toLocaleString("pt-BR")} g</span>
+                </div>
+              ))}
+            </section>
           </div>
         )}
       </Modal>

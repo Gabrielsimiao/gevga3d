@@ -57,6 +57,7 @@ import { revokePanelSession } from './login.functions';
 import { storefrontQuery } from './queries';
 import { createWorkspaceEncoder, decodeWorkspace, decodeRow, diffSnapshots, publicProduct, emptySnapshot, WORKSPACE_TABLES, type DbSnapshot, type WorkspaceState } from './persistence';
 import { updateMaterial, deleteMaterial } from './utils/material-management';
+import { debitMaterial } from './utils/material-consumption';
 import { monthlyCashflow } from './utils/cashflow';
 
 interface WorkspaceValue {
@@ -640,6 +641,14 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     setMaterials((prev) => deleteMaterial(prev, materialId));
   };
 
+  const handleDebitMaterial = (materialId: string, reason: string, grams: number) => {
+    const id = crypto.randomUUID();
+    const date = new Date().toISOString();
+    setMaterials(prev => prev.map(material => material.id === materialId
+      ? debitMaterial(material, reason, grams, id, date)
+      : material));
+  };
+
   const handleAddProduct = (prod: Omit<ProductItem, "id">) => {
     setProducts((prev) => [{ ...prod, id: crypto.randomUUID() }, ...prev]);
     triggerSaveConfetti();
@@ -906,6 +915,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           onAddMaterial={handleAddMaterial}
           onUpdateMaterial={handleUpdateMaterial}
           onDeleteMaterial={handleDeleteMaterial}
+          onDebitMaterial={handleDebitMaterial}
           onSaveSupplier={handleSaveSupplier}
         />
       ),

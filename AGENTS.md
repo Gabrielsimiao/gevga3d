@@ -55,3 +55,5 @@ use the editor.
 - Calculate material stock bars from purchased roll quantities and package weight, falling back to one package without history; unused stock must not be compared to a fixed demo capacity.
 
 - Apply material edits through shared state helpers preserving existing purchase history and stock thresholds; confirmed deletion removes only the selected material and its child purchase rows through the snapshot adapter.
+
+- Store withdrawals on the material row and save stock/history in the same revision-checked transaction; edits preserve history and deletion removes it with the material.

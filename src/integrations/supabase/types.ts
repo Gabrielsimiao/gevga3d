@@ -285,6 +285,7 @@ export type Database = {
           available_stock_grams: number
           color_hex: string
           color_name: string
+          consumption_history: NonNullable<Json>
           created_at: string
           filament_type: string
           id: string
@@ -302,6 +303,7 @@ export type Database = {
           available_stock_grams?: number
           color_hex?: string
           color_name?: string
+          consumption_history?: NonNullable<Json>
           created_at?: string
           filament_type: string
           id?: string
@@ -318,6 +320,7 @@ export type Database = {
           available_stock_grams?: number
           color_hex?: string
           color_name?: string
+          consumption_history?: NonNullable<Json>
           created_at?: string
           filament_type?: string
           id?: string
