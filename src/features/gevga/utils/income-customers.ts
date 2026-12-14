@@ -1,5 +1,9 @@
 import type { CustomerItem, IncomeEntry } from '../types';
 
+export function renameCustomerIncomes(incomes: IncomeEntry[], customerId: string, name: string) {
+  return incomes.map(entry => entry.customerId === customerId ? { ...entry, customerName: name } : entry);
+}
+
 export function customerIncomeSummary(incomes: IncomeEntry[], customerId: string) {
   const entries = incomes.filter(entry => entry.customerId === customerId)
     .sort((a, b) => b.date.localeCompare(a.date));

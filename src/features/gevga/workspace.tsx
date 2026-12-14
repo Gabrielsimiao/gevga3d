@@ -59,6 +59,7 @@ import { createWorkspaceEncoder, decodeWorkspace, decodeRow, diffSnapshots, publ
 import { updateMaterial, deleteMaterial } from './utils/material-management';
 import { debitMaterial } from './utils/material-consumption';
 import { monthlyCashflow } from './utils/cashflow';
+import { renameCustomerIncomes } from './utils/income-customers';
 
 interface WorkspaceValue {
   ready: boolean;
@@ -708,9 +709,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       setOrders((prev) =>
         prev.map((o) => (o.customerId === editId ? { ...o, customerName: data.name } : o)),
       );
-      setIncomes((prev) => prev.map((entry) =>
-        entry.customerId === editId ? { ...entry, customerName: data.name } : entry,
-      ));
+      setIncomes((prev) => renameCustomerIncomes(prev, editId, data.name));
       triggerSaveConfetti();
       return (
         updatedCustomer || {

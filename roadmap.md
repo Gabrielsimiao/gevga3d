@@ -47,6 +47,6 @@
 - [x] Pass 54 tests and authenticated desktop/mobile checks for invalid quantities, cancellation, progress updates, reload and withdrawal history; temporary material removed and real stock unchanged.
 
 ## Customers in financial incomes
-- [ ] Link incomes to existing customers without changing previous records.
-- [ ] Add customer selection, creation/editing, directory, profile and received/pending history to Incomes.
-- [ ] Verify persistence, financial totals and desktop/mobile flows; remove temporary test records.
+- [x] Link incomes to existing customers with an optional owner-scoped relationship, preserving previous unassigned records.
+- [x] Add customer selection, creation/editing, directory, profile and received/pending history to Incomes, sharing customers with Orders.
+- [x] Verify persistence, financial totals and desktop/mobile flows, including creation, editing, unlinking and deletion; temporary customer and income records removed.
