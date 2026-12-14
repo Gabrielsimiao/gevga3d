@@ -58,3 +58,5 @@ use the editor.
 
 - Store withdrawals on the material row and save stock/history in the same revision-checked transaction; edits preserve history and deletion removes it with the material.
 - Format calendar dates through the shared date formatter, accepting date-only and timestamp values without shifting the recorded day; database timestamps must never leak into date labels.
+- Reuse the shared customer directory for income links and keep linked names synchronized on customer edits; optional links preserve older unassigned incomes and owner-scoped foreign keys prevent cross-owner references.
+- Compute customer financial profiles only from linked income entries, separating received from pending amounts; orders alone must not create financial receipts.

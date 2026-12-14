@@ -22,6 +22,8 @@ export type PaymentMethod =
 
 export interface IncomeEntry {
   id: string;
+  customerId?: string;
+  customerName?: string;
   description: string;
   category: string;
   amount: number;

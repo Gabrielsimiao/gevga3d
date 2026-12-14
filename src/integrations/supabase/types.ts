@@ -181,6 +181,8 @@ export type Database = {
           amount: number
           category: string
           created_at: string
+          customer_id: string | null
+          customer_name: string | null
           date: string
           description: string
           id: string
@@ -196,6 +198,8 @@ export type Database = {
           amount: number
           category?: string
           created_at?: string
+          customer_id?: string | null
+          customer_name?: string | null
           date?: string
           description: string
           id?: string
@@ -210,6 +214,8 @@ export type Database = {
           amount?: number
           category?: string
           created_at?: string
+          customer_id?: string | null
+          customer_name?: string | null
           date?: string
           description?: string
           id?: string
@@ -220,7 +226,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "incomes_customer_owner_fk"
+            columns: ["user_id", "customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["user_id", "id"]
+          },
+        ]
       }
       material_purchases: {
         Row: {

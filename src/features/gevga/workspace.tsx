@@ -708,6 +708,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       setOrders((prev) =>
         prev.map((o) => (o.customerId === editId ? { ...o, customerName: data.name } : o)),
       );
+      setIncomes((prev) => prev.map((entry) =>
+        entry.customerId === editId ? { ...entry, customerName: data.name } : entry,
+      ));
       triggerSaveConfetti();
       return (
         updatedCustomer || {
@@ -872,6 +875,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         <FinanceIncomesPage
           now={themeClock}
           incomes={incomes}
+          customers={customers}
+          onSaveCustomer={handleSaveCustomer}
           categories={settings.incomeCategories}
           onUpdateCategories={(next) =>
             setSettings((prev) => ({ ...prev, incomeCategories: next }))
