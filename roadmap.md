@@ -45,3 +45,8 @@
 ## Material consumption
 - [x] Add debit validation, persistent withdrawal history and material history display; stock/history saved together under existing owner access rules.
 - [x] Pass 54 tests and authenticated desktop/mobile checks for invalid quantities, cancellation, progress updates, reload and withdrawal history; temporary material removed and real stock unchanged.
+
+## Customers in financial incomes
+- [ ] Link incomes to existing customers without changing previous records.
+- [ ] Add customer selection, creation/editing, directory, profile and received/pending history to Incomes.
+- [ ] Verify persistence, financial totals and desktop/mobile flows; remove temporary test records.
