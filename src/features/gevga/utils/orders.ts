@@ -1,5 +1,5 @@
 import { EffectiveOrderStatus, OrderItem } from "../types";
-import { getTodayISO } from "./format";
+import { formatDateBR, getTodayISO } from "./format";
 
 export type DeliveryUrgency = "completed" | "overdue" | "due-soon" | "on-track";
 
@@ -51,7 +51,7 @@ export function getDeliveryInfo(
     return {
       urgency: "completed",
       label: order.completedDate
-        ? `Concluído em ${order.completedDate.split("-").reverse().join("/")}`
+        ? `Concluído em ${formatDateBR(order.completedDate)}`
         : null,
     };
   }

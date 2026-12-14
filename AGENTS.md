@@ -57,3 +57,4 @@ use the editor.
 - Apply material edits through shared state helpers preserving existing purchase history and stock thresholds; confirmed deletion removes only the selected material and its child purchase rows through the snapshot adapter.
 
 - Store withdrawals on the material row and save stock/history in the same revision-checked transaction; edits preserve history and deletion removes it with the material.
+- Format calendar dates through the shared date formatter, accepting date-only and timestamp values without shifting the recorded day; database timestamps must never leak into date labels.
