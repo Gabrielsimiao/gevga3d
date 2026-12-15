@@ -39,6 +39,41 @@ describe('Supabase workspace persistence',()=>{
     next.incomes=[{id:'income',is_paid:false}];
     expect(diffSnapshots(previous,next)['incomes']?.upsert[0]?.['paid_date']).toBeNull();
   });
+  it('saves an expense without supplier and preserves the chosen payment date after toggling',()=>{
+    const state=decodeWorkspace(emptySnapshot()),encode=createWorkspaceEncoder();
+    const expense:ExpenseEntry={id:'expense-date',description:'Compra',category:'Insumos',amount:30,date:'2026-12-15',paymentMethod:'Pix',isPaid:true,paidDate:'2026-12-15'};
+    state.expenses=[expense];
+    const paid=encode(state,'owner');
+    state.expenses=[{...expense,isPaid:false}];
+    delete state.expenses[0]!.paidDate;
+    const pending=encode(state,'owner');
+    expect(diffSnapshots(paid,pending)['expenses']?.upsert[0]?.['paid_date']).toBeNull();
+    state.expenses=[{...expense,paidDate:'2026-12-10'}];
+    const edited=encode(state,'owner');
+    const saved=diffSnapshots(pending,edited)['expenses']?.upsert[0];
+    expect(saved?.['supplier_name']).toBe('');
+    expect(saved?.['paid_date']).toBe('2026-12-10');
+    expect(decodeWorkspace(edited).expenses[0]?.paidDate).toBe('2026-12-10');
+  });
+  it('clears a removed supplier without sending null to required supplier names',()=>{
+    const previous=emptySnapshot(),state=decodeWorkspace(emptySnapshot());
+    state.expenses=[{id:'e',description:'Compra',category:'Insumos',amount:30,date:'2026-12-15',paymentMethod:'Pix',isPaid:true,paidDate:'2027-01-02'}];
+    const next=createWorkspaceEncoder()(state,'owner');
+    previous.expenses=[{...next.expenses[0]!,supplier_id:'supplier',supplier_name:'Fornecedor'}];
+    const saved=diffSnapshots(previous,next)['expenses']?.upsert[0];
+    expect(saved?.['supplier_id']).toBeNull();
+    expect(saved?.['supplier_name']).toBe('');
+    expect(saved?.['paid_date']).toBe('2027-01-02');
+  });
+  it('uses empty supplier names on every optional supplier persistence path',()=>{
+    const state=decodeWorkspace(emptySnapshot());
+    state.materials=[{id:'mat',name:'PLA',filamentType:'PLA',colorName:'Azul',colorHex:'#0000ff',packageWeightGrams:1000,purchasePrice:100,supplier:'',availableStockGrams:1000,minStockGrams:200,purchaseHistory:[{id:'purchase',date:'2026-12-15',unitPrice:100,quantityRolls:1,supplier:''}]}];
+    state.registeredExpenses=[{id:'reg',name:'Conta',supplier:'',category:'Outros',frequency:'Mensal',referenceAmount:30,lastPaidAmount:30,lastPaidDate:'2026-12-10',status:'Ativa',history:[{id:'payment',date:'2026-12-10',amount:30,paymentMethod:'Pix'}]}];
+    const rows=createWorkspaceEncoder()(state,'owner');
+    for (const table of ['materials','material_purchases','registered_expenses','registered_expense_payments'] as const) {
+      expect(rows[table][0]?.['supplier_name']).toBe('');
+    }
+  });
   it('preserves order items and quantities across a database roundtrip',()=>{
     const rows=emptySnapshot();
     rows.orders=[{id:'order',order_number:'#1',customer_id:null,customer_name:'Cliente',total_value:50,date:'2026-12-08',delivery_date:'2026-12-10',status:'Pendente'}];

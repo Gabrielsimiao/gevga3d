@@ -75,6 +75,10 @@ export function createWorkspaceEncoder() {
     rows.registered_expense_payments = state.registeredExpenses.flatMap(exp => exp.history.map(item => ({...encode(item),registered_expense_id:uuid(exp.id)})));
     rows.business_settings = [{...encode(state.settings),id:userId, active_site_theme_id:`${userId}:${state.manualSiteThemeId}`}];
     rows.site_themes = state.siteThemes.map(theme => ({...encode(theme,['id']),id:`${userId}:${theme.id}`}));
+    // Optional suppliers use the schema's empty-string representation, never null.
+    for (const table of ['materials','expenses','registered_expenses','material_purchases','registered_expense_payments'] as const) {
+      rows[table] = rows[table].map(row => ({...row, supplier_name: row['supplier_name'] ?? ''}));
+    }
     return rows;
   };
 }

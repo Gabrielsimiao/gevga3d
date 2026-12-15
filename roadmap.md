@@ -1,5 +1,9 @@
 # Migration roadmap
 
+## Payment date saving
+- [ ] Normalize optional suppliers across persistence paths and test selected payment dates.
+- [ ] Verify paid/pending toggles, date edits and reload on desktop/mobile; remove temporary records.
+
 ## Material editing and deletion
 - [x] Add editing with purchase-history preservation and confirmed deletion; 46 tests passed and authenticated desktop/mobile checks confirmed edit, reload, cancellation and deletion. Test material removed.
 

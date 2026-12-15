@@ -62,3 +62,4 @@ use the editor.
 - Compute customer financial profiles only from linked income entries, separating received from pending amounts; orders alone must not create financial receipts.
 
 - Allow empty phone strings in every customer and supplier form, including inline creation; names remain required and blank phones must not match duplicates.
+- Normalize absent supplier names to empty strings in every supplier-bearing persistence row; optional supplier removal must not generate nulls for required database text columns or roll back chosen payment dates.
