@@ -109,8 +109,8 @@ export function SupplierSelector({
     const trimmedName = newName.trim();
     const trimmedPhone = newPhone.trim();
 
-    if (!trimmedName || !trimmedPhone) {
-      setInlineError("Informe pelo menos o nome do fornecedor e o telefone/WhatsApp.");
+    if (!trimmedName) {
+      setInlineError("Informe o nome do fornecedor.");
       setDuplicateMatch(null);
       return;
     }
@@ -280,7 +280,7 @@ export function SupplierSelector({
 
           <div>
             <label className="block text-[11px] font-medium text-slate-600 mb-1">
-              Telefone / WhatsApp *
+              Telefone / WhatsApp (opcional)
             </label>
             <input
               type="text"

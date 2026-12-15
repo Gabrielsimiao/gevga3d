@@ -241,8 +241,8 @@ export function OrdersPage({
     e.preventDefault();
     const trimmedName = custName.trim();
     const trimmedPhone = custPhone.trim();
-    if (!trimmedName || !trimmedPhone) {
-      setCustError("Preencha nome e telefone/WhatsApp.");
+    if (!trimmedName) {
+      setCustError("Preencha o nome do cliente.");
       return;
     }
 
@@ -465,11 +465,10 @@ export function OrdersPage({
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Telefone / WhatsApp
+              Telefone / WhatsApp (opcional)
             </label>
             <input
               type="text"
-              required
               value={custPhone}
               onChange={(e) => setCustPhone(e.target.value)}
               placeholder="Ex.: (41) 99999-0000"

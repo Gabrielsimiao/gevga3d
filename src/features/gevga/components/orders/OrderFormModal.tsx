@@ -292,8 +292,8 @@ export function OrderFormModal({
       }
       const trimmedName = newCustomerName.trim();
       const trimmedPhone = newCustomerPhone.trim();
-      if (!trimmedName || !trimmedPhone) {
-        setCustomerError("Informe o nome e o telefone/WhatsApp do cliente.");
+      if (!trimmedName) {
+        setCustomerError("Informe o nome do cliente.");
         return;
       }
       const normPhone = trimmedPhone.replace(/\D/g, "");
@@ -442,11 +442,10 @@ export function OrderFormModal({
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                    Telefone / WhatsApp
+                    Telefone / WhatsApp (opcional)
                   </label>
                   <input
                     type="text"
-                    required
                     value={newCustomerPhone}
                     onChange={(e) => setNewCustomerPhone(e.target.value)}
                     placeholder="Ex.: (41) 99999-0000"

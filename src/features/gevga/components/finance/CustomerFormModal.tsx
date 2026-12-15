@@ -28,7 +28,7 @@ export function CustomerFormModal({ open, editingCustomer, customers, onClose, o
   return <Modal open={open} onClose={onClose} title={editingCustomer ? 'Editar cliente' : 'Novo cliente'} subtitle="Cadastro compartilhado com Pedidos e Entradas">
     <form className="space-y-4" onSubmit={event => {
       event.preventDefault();
-      if (!name.trim() || !phone.trim()) { setError('Preencha nome e telefone/WhatsApp.'); return; }
+      if (!name.trim()) { setError('Preencha o nome do cliente.'); return; }
       const duplicate = findDuplicateCustomer(customers, name, phone, editingCustomer?.id);
       if (duplicate) { setError(`Cliente já cadastrado (${duplicate.name} · ${duplicate.phone}).`); return; }
       const saved = onSaveCustomer({ name: name.trim(), phone: phone.trim(), ...optionalField('notes', notes.trim() || undefined) }, editingCustomer?.id);
@@ -36,8 +36,8 @@ export function CustomerFormModal({ open, editingCustomer, customers, onClose, o
     }}>
       <div><label htmlFor="finance-customer-name" className="block text-xs font-medium mb-1.5">Nome do cliente</label>
         <input id="finance-customer-name" required value={name} onChange={e => setName(e.target.value)} className={inputClass} /></div>
-      <div><label htmlFor="finance-customer-phone" className="block text-xs font-medium mb-1.5">Telefone / WhatsApp</label>
-        <input id="finance-customer-phone" required type="tel" value={phone} onChange={e => setPhone(e.target.value)} className={inputClass} /></div>
+      <div><label htmlFor="finance-customer-phone" className="block text-xs font-medium mb-1.5">Telefone / WhatsApp (opcional)</label>
+        <input id="finance-customer-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} className={inputClass} /></div>
       <div><label htmlFor="finance-customer-notes" className="block text-xs font-medium mb-1.5">Observações do cliente</label>
         <textarea id="finance-customer-notes" value={notes} onChange={e => setNotes(e.target.value)} className={inputClass} rows={2} /></div>
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}

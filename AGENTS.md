@@ -60,3 +60,5 @@ use the editor.
 - Format calendar dates through the shared date formatter, accepting date-only and timestamp values without shifting the recorded day; database timestamps must never leak into date labels.
 - Reuse the shared customer directory for income links and keep linked names synchronized on customer edits; optional links preserve older unassigned incomes and owner-scoped foreign keys prevent cross-owner references.
 - Compute customer financial profiles only from linked income entries, separating received from pending amounts; orders alone must not create financial receipts.
+
+- Allow empty phone strings in every customer and supplier form, including inline creation; names remain required and blank phones must not match duplicates.

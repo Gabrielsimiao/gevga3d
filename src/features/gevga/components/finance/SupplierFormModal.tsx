@@ -53,8 +53,8 @@ export function SupplierFormModal({
     const trimmedName = name.trim();
     const trimmedPhone = phone.trim();
 
-    if (!trimmedName || !trimmedPhone) {
-      setError("Preencha o nome do fornecedor/empresa e o telefone/WhatsApp.");
+    if (!trimmedName) {
+      setError("Preencha o nome do fornecedor/empresa.");
       return;
     }
 
@@ -116,11 +116,10 @@ export function SupplierFormModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Telefone / WhatsApp *
+              Telefone / WhatsApp (opcional)
             </label>
             <input
               type="text"
-              required
               value={phone}
               onChange={(e) => {
                 setPhone(e.target.value);

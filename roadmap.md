@@ -50,3 +50,7 @@
 - [x] Link incomes to existing customers with an optional owner-scoped relationship, preserving previous unassigned records.
 - [x] Add customer selection, creation/editing, directory, profile and received/pending history to Incomes, sharing customers with Orders.
 - [x] Verify persistence, financial totals and desktop/mobile flows, including creation, editing, unlinking and deletion; temporary customer and income records removed.
+
+## Optional contact phones
+- [x] Make phone/WhatsApp optional for customer and supplier creation/editing and inline creation in orders/expenses, retaining required names and duplicate safeguards.
+- [x] Pass 74 tests, including eight contact-phone checks; verify optional fields in Orders, Incomes and Expenses on desktop/mobile without changing real records.
