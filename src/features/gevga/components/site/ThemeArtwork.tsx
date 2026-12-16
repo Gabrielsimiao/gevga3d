@@ -245,6 +245,10 @@ export function ThemeArtwork({ theme, className = "", compact = false }: ThemeAr
         <img
           src={theme.previewImageUrl}
           alt={`Prévia do tema ${theme.name}`}
+          width={640}
+          height={360}
+          loading={compact ? "lazy" : "eager"}
+          fetchPriority={compact ? "low" : "high"}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
           className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/hero:scale-[1.045]"

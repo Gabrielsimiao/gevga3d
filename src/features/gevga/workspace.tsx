@@ -1,19 +1,24 @@
 import { optionalField, omitFields } from "@/features/gevga/utils/optional";
-import React, { createContext, useContext, useEffect, useState, useRef, useCallback, useMemo, lazy, Suspense } from "react";
+import React, { createContext, useContext, useEffect, useState, useRef, useCallback, useMemo, Suspense } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { AppShell, PAGE_META } from "./components/layout/AppShell";
 import { ConfettiBurst, MoneyConfettiOverlay } from "./components/ui/MoneyConfettiOverlay";
 import { INITIAL_SETTINGS } from "./data/defaultSettings";
-const DashboardPage = lazy(() => import("./screens/DashboardPage").then(module => ({ default: module.DashboardPage })));
-const FinanceOverviewPage = lazy(() => import("./screens/FinanceOverviewPage").then(module => ({ default: module.FinanceOverviewPage })));
-const FinanceIncomesPage = lazy(() => import("./screens/FinanceIncomesPage").then(module => ({ default: module.FinanceIncomesPage })));
-const FinanceExpensesPage = lazy(() => import("./screens/FinanceExpensesPage").then(module => ({ default: module.FinanceExpensesPage })));
-const CalculatorPage = lazy(() => import("./screens/CalculatorPage").then(module => ({ default: module.CalculatorPage })));
-const MaterialsPage = lazy(() => import("./screens/MaterialsPage").then(module => ({ default: module.MaterialsPage })));
-const ProductsPage = lazy(() => import("./screens/ProductsPage").then(module => ({ default: module.ProductsPage })));
-const OrdersPage = lazy(() => import("./screens/OrdersPage").then(module => ({ default: module.OrdersPage })));
-const ReportsPage = lazy(() => import("./screens/ReportsPage").then(module => ({ default: module.ReportsPage })));
-const SettingsPage = lazy(() => import("./screens/SettingsPage").then(module => ({ default: module.SettingsPage })));
+import {
+  CalculatorPage,
+  DashboardPage,
+  FinanceExpensesPage,
+  FinanceIncomesPage,
+  FinanceOverviewPage,
+  MaterialsPage,
+  OrdersPage,
+  PANEL_PAGE_IDS,
+  ProductsPage,
+  ReportsPage,
+  SettingsPage,
+  preloadPanelScreen,
+} from "./screens/panelScreens";
+import { clearPanelSessionCache } from "./utils/panel-session";
 import { PublicSitePlaceholder } from "./screens/PublicSitePlaceholder";
 import { AppRoute, getPathForPage, parsePathname } from "./utils/routing";
 import { getTodayISO } from "./utils/format";
@@ -66,7 +71,7 @@ interface WorkspaceValue {
   readyUserId: string;
   saving: boolean;
   loadData: (data: {rows: DbSnapshot; revision:number;userId:string}) => void;
-  views: Record<PageId, React.ReactNode>;
+  views: Record<PageId, () => React.ReactNode>;
   storefront: React.ReactNode;
   shell: Omit<React.ComponentProps<typeof AppShell>, "children" | "activePage">;
   burst: ConfettiBurst | null;
@@ -82,9 +87,17 @@ export function SystemScreen({ page }: { page: PageId }) {
   const revoke=useServerFn(revokePanelSession);
   const navigate=useNavigate();
   async function logout() {
-    try {await revoke();await supabase.auth.signOut();await navigate({to:'/adm'});}
+    try {clearPanelSessionCache();await revoke();await supabase.auth.signOut();await navigate({to:'/adm',replace:true});}
     catch {toast.error('Não foi possível sair. Tente novamente.');}
   }
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      for (const panelPage of PANEL_PAGE_IDS) {
+        if (panelPage !== page) preloadPanelScreen(panelPage);
+      }
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [page]);
   return (
     <>
       <MoneyConfettiOverlay burst={workspace.burst} />
@@ -93,7 +106,7 @@ export function SystemScreen({ page }: { page: PageId }) {
           <span role="status" className="text-xs text-muted-foreground">{workspace.saving?'Salvando…':''}</span>
           <Button variant="ghost" size="sm" disabled={workspace.saving} onClick={()=>void logout()}><LogOut/>Sair</Button>
         </div>
-        <Suspense fallback={<div role="status" className="py-8 text-center text-muted-foreground">Carregando…</div>}>{workspace.views[page]}</Suspense>
+        <Suspense fallback={<div role="status" className="py-8 text-center text-muted-foreground">Carregando…</div>}>{workspace.views[page]()}</Suspense>
       </AppShell>
     </>
   );
@@ -158,6 +171,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   useEffect(()=>{
     const {data:{subscription}}=supabase.auth.onAuthStateChange(event=>{
       if(event!=='SIGNED_IN' && event!=='SIGNED_OUT' && event!=='USER_UPDATED') return;
+      clearPanelSessionCache();
       if(event==='SIGNED_OUT') {
         baseline.current=null;confirmed.current=null;setReadyUserId('');
         applyState(decodeWorkspace(emptySnapshot()));
@@ -301,10 +315,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const navigateToPage = (page: PageId) => {
     void navigate({ to: getPathForPage(page) });
   };
-  const navigateToSite = () => {
-    void navigate({ to: "/" });
-  };
-
   const handleAddIncome = (entry: Omit<IncomeEntry, "id">, origin?: { x: number; y: number }) => {
     setIncomes((prev) => [{ ...entry, id: crypto.randomUUID() }, ...prev]);
     if (entry.isPaid) {
@@ -842,13 +852,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       />
     ),
     shell: {
-      onNavigate: navigateToPage,
-      onGoToSite: navigateToSite,
       brandName: settings.displayBrandName,
     },
     burst: confettiBurst,
     views: {
-      dashboard: (
+      dashboard: () => (
         <DashboardPage
           incomes={incomes}
           expenses={expenses}
@@ -859,7 +867,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           onNavigate={navigateToPage}
         />
       ),
-      "financeiro-visao-geral": (
+      "financeiro-visao-geral": () => (
         <FinanceOverviewPage
           now={themeClock}
           incomes={incomes}
@@ -870,7 +878,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           onNavigate={navigateToPage}
         />
       ),
-      "financeiro-entradas": (
+      "financeiro-entradas": () => (
         <FinanceIncomesPage
           now={themeClock}
           incomes={incomes}
@@ -887,7 +895,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           onSaveCelebrate={triggerSaveConfetti}
         />
       ),
-      "financeiro-saidas": (
+      "financeiro-saidas": () => (
         <FinanceExpensesPage
           now={themeClock}
           expenses={expenses}
@@ -910,8 +918,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           onSaveCelebrate={triggerSaveConfetti}
         />
       ),
-      calculadora: <CalculatorPage onSaveCelebrate={triggerSaveConfetti} />,
-      materiais: (
+      calculadora: () => <CalculatorPage onSaveCelebrate={triggerSaveConfetti} />,
+      materiais: () => (
         <MaterialsPage
           materials={materials}
           suppliers={suppliers}
@@ -923,7 +931,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           onSaveSupplier={handleSaveSupplier}
         />
       ),
-      produtos: (
+      produtos: () => (
         <ProductsPage
           products={products}
           categories={settings.productCategories}
@@ -939,7 +947,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           onSaveCelebrate={triggerSaveConfetti}
         />
       ),
-      pedidos: (
+      pedidos: () => (
         <OrdersPage
           orders={orders}
           customers={customers}
@@ -952,7 +960,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           onDeleteOrder={handleDeleteOrder}
         />
       ),
-      relatorios: (
+      relatorios: () => (
         <ReportsPage
           monthlyCashflow={cashflow}
           registeredExpenses={registeredExpenses}
@@ -961,7 +969,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           now={themeClock}
         />
       ),
-      configuracoes: (
+      configuracoes: () => (
         <SettingsPage
           settings={settings}
           onUpdateSettings={setSettings}

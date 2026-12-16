@@ -1,5 +1,10 @@
 # Migration roadmap
 
+## Tab navigation performance
+- [x] Cache panel-route verification for 60 seconds, clear it on identity changes and preserve server-side checks; concurrent, expiry, rejection and sign-out race tests included.
+- [x] Preload panel routes/screens, create only the active view, lazy-load compact theme artwork and remove storefront hydration mismatches.
+- [x] Pass 82 tests and build checks; authenticated desktop/mobile runs opened all ten sections with zero auth requests or repeated screen downloads, fixed mobile navigation after scroll, and no storefront hydration errors.
+
 ## Payment date saving
 - [x] Normalize optional suppliers across persistence paths; all 77 tests passed, including removed suppliers and chosen payment dates.
 - [x] Verify paid/pending toggles, past/future date edits and reload on desktop/mobile; temporary records removed and database count confirmed zero.

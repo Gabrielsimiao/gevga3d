@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   BarChart3,
@@ -19,6 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { PageId } from "../../types";
+import { preloadPanelScreen } from "../../screens/panelScreens";
+import { getPathForPage } from "../../utils/routing";
 
 interface PageMeta {
   title: string;
@@ -82,8 +85,6 @@ export const PAGE_META: Record<PageId, PageMeta> = {
 
 interface AppShellProps {
   activePage: PageId;
-  onNavigate: (page: PageId) => void;
-  onGoToSite?: () => void;
   brandName: string;
   headerActions?: React.ReactNode;
   mobilePrimaryAction?: React.ReactNode;
@@ -103,8 +104,6 @@ const FINANCE_SUBPAGES: {
 
 export function AppShell({
   activePage,
-  onNavigate,
-  onGoToSite,
   brandName,
   headerActions,
   mobilePrimaryAction,
@@ -123,10 +122,7 @@ export function AppShell({
 
   const meta = PAGE_META[activePage];
 
-  const handleMobileNav = (page: PageId) => {
-    onNavigate(page);
-    setMobileMoreOpen(false);
-  };
+  const closeMobileMenu = () => setMobileMoreOpen(false);
 
   return (
     <div
@@ -149,7 +145,7 @@ export function AppShell({
             active={activePage === "dashboard"}
             icon={LayoutDashboard}
             label="Dashboard"
-            onClick={() => onNavigate("dashboard")}
+            page="dashboard"
           />
 
           {/* Expandable Financeiro Group */}
@@ -191,12 +187,9 @@ export function AppShell({
                   const SubIcon = sub.icon;
                   const active = activePage === sub.id;
                   return (
-                    <Button
-                      variant="migration"
-                      size="migration"
+                    <PanelLink
                       key={sub.id}
-                      type="button"
-                      onClick={() => onNavigate(sub.id)}
+                      page={sub.id}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all text-left cursor-pointer ${
                         active
                           ? "bg-blue-50 text-blue-700 font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_3px_rgba(37,99,235,0.1)]"
@@ -207,7 +200,7 @@ export function AppShell({
                         className={`w-4 h-4 shrink-0 ${active ? "text-blue-600" : "text-slate-400"}`}
                       />
                       <span className="truncate">{sub.label}</span>
-                    </Button>
+                    </PanelLink>
                   );
                 })}
               </div>
@@ -218,53 +211,52 @@ export function AppShell({
             active={activePage === "pedidos"}
             icon={ClipboardList}
             label="Pedidos"
-            onClick={() => onNavigate("pedidos")}
+            page="pedidos"
           />
           <SidebarButton
             active={activePage === "calculadora"}
             icon={Calculator}
             label="Calculadora 3D"
-            onClick={() => onNavigate("calculadora")}
+            page="calculadora"
           />
           <SidebarButton
             active={activePage === "materiais"}
             icon={Layers}
             label="Materiais"
-            onClick={() => onNavigate("materiais")}
+            page="materiais"
           />
           <SidebarButton
             active={activePage === "produtos"}
             icon={Package}
             label="Produtos"
-            onClick={() => onNavigate("produtos")}
+            page="produtos"
           />
           <SidebarButton
             active={activePage === "relatorios"}
             icon={BarChart3}
             label="Relatórios"
-            onClick={() => onNavigate("relatorios")}
+            page="relatorios"
           />
           <SidebarButton
             active={activePage === "configuracoes"}
             icon={Settings}
             label="Configurações"
-            onClick={() => onNavigate("configuracoes")}
+            page="configuracoes"
           />
         </nav>
 
         <div className="px-3 py-3 border-t border-slate-100 space-y-2">
-          {onGoToSite && (
-            <Button
-              variant="migration"
-              size="migration"
-              type="button"
-              onClick={onGoToSite}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
-            >
+          <Button
+            asChild
+            variant="migration"
+            size="migration"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            <Link to="/" preload="intent">
               <Globe className="w-4 h-4 text-slate-400 shrink-0" />
               <span className="truncate">Ir para o site (/)</span>
-            </Button>
-          )}
+            </Link>
+          </Button>
         </div>
       </aside>
 
@@ -312,12 +304,9 @@ export function AppShell({
                 {FINANCE_SUBPAGES.map((sub) => {
                   const active = activePage === sub.id;
                   return (
-                    <Button
-                      variant="migration"
-                      size="migration"
+                    <PanelLink
                       key={sub.id}
-                      type="button"
-                      onClick={() => onNavigate(sub.id)}
+                      page={sub.id}
                       className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                         active
                           ? "bg-blue-600 text-white"
@@ -325,7 +314,7 @@ export function AppShell({
                       }`}
                     >
                       {sub.shortLabel}
-                    </Button>
+                    </PanelLink>
                   );
                 })}
               </div>
@@ -345,25 +334,25 @@ export function AppShell({
           active={activePage === "dashboard"}
           icon={LayoutDashboard}
           label="Início"
-          onClick={() => handleMobileNav("dashboard")}
+          page="dashboard"
         />
         <MobileTabButton
           active={isFinancePage}
           icon={Wallet}
           label="Financeiro"
-          onClick={() => handleMobileNav(isFinancePage ? activePage : "financeiro-visao-geral")}
+          page={isFinancePage ? activePage : "financeiro-visao-geral"}
         />
         <MobileTabButton
           active={activePage === "pedidos"}
           icon={ClipboardList}
           label="Pedidos"
-          onClick={() => handleMobileNav("pedidos")}
+          page="pedidos"
         />
         <MobileTabButton
           active={activePage === "calculadora"}
           icon={Calculator}
           label="Calc 3D"
-          onClick={() => handleMobileNav("calculadora")}
+          page="calculadora"
         />
         <MobileTabButton
           active={
@@ -420,25 +409,29 @@ export function AppShell({
                     icon={Layers}
                     label="Materiais"
                     active={activePage === "materiais"}
-                    onClick={() => handleMobileNav("materiais")}
+                    page="materiais"
+                    onClick={closeMobileMenu}
                   />
                   <MobileMenuTile
                     icon={Package}
                     label="Produtos"
                     active={activePage === "produtos"}
-                    onClick={() => handleMobileNav("produtos")}
+                    page="produtos"
+                    onClick={closeMobileMenu}
                   />
                   <MobileMenuTile
                     icon={BarChart3}
                     label="Relatórios"
                     active={activePage === "relatorios"}
-                    onClick={() => handleMobileNav("relatorios")}
+                    page="relatorios"
+                    onClick={closeMobileMenu}
                   />
                   <MobileMenuTile
                     icon={Settings}
                     label="Configurações"
                     active={activePage === "configuracoes"}
-                    onClick={() => handleMobileNav("configuracoes")}
+                    page="configuracoes"
+                    onClick={closeMobileMenu}
                   />
                 </div>
               </div>
@@ -450,12 +443,10 @@ export function AppShell({
                     const SubIcon = sub.icon;
                     const active = activePage === sub.id;
                     return (
-                      <Button
-                        variant="migration"
-                        size="migration"
+                      <PanelLink
                         key={sub.id}
-                        type="button"
-                        onClick={() => handleMobileNav(sub.id)}
+                        page={sub.id}
+                        onClick={closeMobileMenu}
                         className={`w-full min-h-[48px] px-4 rounded-xl flex items-center justify-between text-sm font-medium transition-colors ${
                           active
                             ? "bg-blue-50 text-blue-700"
@@ -469,31 +460,27 @@ export function AppShell({
                           {sub.label}
                         </span>
                         <ChevronRight className="w-4 h-4 text-slate-400" />
-                      </Button>
+                      </PanelLink>
                     );
                   })}
                 </div>
               </div>
-              {onGoToSite && (
-                <div className="pt-2 border-t border-slate-100">
-                  <Button
-                    variant="migration"
-                    size="migration"
-                    type="button"
-                    onClick={() => {
-                      setMobileMoreOpen(false);
-                      onGoToSite();
-                    }}
-                    className="w-full min-h-[48px] px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-between text-sm font-medium transition-colors"
-                  >
+              <div className="pt-2 border-t border-slate-100">
+                <Button
+                  asChild
+                  variant="migration"
+                  size="migration"
+                  className="w-full min-h-[48px] px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-between text-sm font-medium transition-colors"
+                >
+                  <Link to="/" preload="intent" onClick={closeMobileMenu}>
                     <span className="flex items-center gap-3">
                       <Globe className="w-4 h-4 text-slate-500" />
                       Ir para o site (/)
                     </span>
                     <ChevronRight className="w-4 h-4 text-slate-400" />
-                  </Button>
-                </div>
-              )}
+                  </Link>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -502,23 +489,48 @@ export function AppShell({
   );
 }
 
+function PanelLink({
+  page,
+  className,
+  children,
+  onClick,
+}: {
+  page: PageId;
+  className: string;
+  children: React.ReactNode;
+  onClick?: () => void;
+}) {
+  const prepare = () => preloadPanelScreen(page);
+  return (
+    <Button asChild variant="migration" size="migration" className={className}>
+      <Link
+        to={getPathForPage(page)}
+        preload="intent"
+        onPointerEnter={prepare}
+        onPointerDown={prepare}
+        onFocus={prepare}
+        onClick={onClick}
+      >
+        {children}
+      </Link>
+    </Button>
+  );
+}
+
 function SidebarButton({
   active,
   icon: Icon,
   label,
-  onClick,
+  page,
 }: {
   active: boolean;
   icon: React.ElementType;
   label: string;
-  onClick: () => void;
+  page: PageId;
 }) {
   return (
-    <Button
-      variant="migration"
-      size="migration"
-      type="button"
-      onClick={onClick}
+    <PanelLink
+      page={page}
       className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer ${
         active
           ? "bg-blue-50/90 text-blue-700 font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_6px_-1px_rgba(37,99,235,0.12)]"
@@ -533,7 +545,7 @@ function SidebarButton({
         <Icon className="w-4 h-4" />
       </span>
       <span className="truncate">{label}</span>
-    </Button>
+    </PanelLink>
   );
 }
 
@@ -541,23 +553,20 @@ function MobileTabButton({
   active,
   icon: Icon,
   label,
+  page,
   onClick,
 }: {
   active: boolean;
   icon: React.ElementType;
   label: string;
-  onClick: () => void;
+  page?: PageId;
+  onClick?: () => void;
 }) {
-  return (
-    <Button
-      variant="migration"
-      size="migration"
-      type="button"
-      onClick={onClick}
-      className={`h-[60px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 cursor-pointer ${
-        active ? "text-blue-600" : "text-slate-500"
-      }`}
-    >
+  const className = `h-[60px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 cursor-pointer ${
+    active ? "text-blue-600" : "text-slate-500"
+  }`;
+  const content = (
+    <>
       <span
         className={`px-3 py-1 rounded-xl flex items-center justify-center transition-all ${
           active ? "icon-pedestal icon-pedestal-blue" : ""
@@ -570,6 +579,13 @@ function MobileTabButton({
       >
         {label}
       </span>
+    </>
+  );
+
+  if (page) return <PanelLink page={page} className={className}>{content}</PanelLink>;
+  return (
+    <Button variant="migration" size="migration" type="button" onClick={onClick} className={className}>
+      {content}
     </Button>
   );
 }
@@ -578,18 +594,18 @@ function MobileMenuTile({
   icon: Icon,
   label,
   active,
+  page,
   onClick,
 }: {
   icon: React.ElementType;
   label: string;
   active: boolean;
+  page: PageId;
   onClick: () => void;
 }) {
   return (
-    <Button
-      variant="migration"
-      size="migration"
-      type="button"
+    <PanelLink
+      page={page}
       onClick={onClick}
       className={`min-h-[56px] p-3.5 rounded-xl border text-left flex items-center gap-3 surface-card-interactive cursor-pointer ${
         active
@@ -605,6 +621,6 @@ function MobileMenuTile({
         <Icon className="w-4 h-4" />
       </span>
       <span className="text-sm font-medium truncate">{label}</span>
-    </Button>
+    </PanelLink>
   );
 }

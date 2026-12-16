@@ -45,7 +45,8 @@ use the editor.
 - Keep seasonal theme IDs owner-namespaced and normalize nested history/item relationships through the persistence adapter; this prevents cross-owner references and preserves source screen types.
 - Upload product photos only after the bucket is public and the owner session is verified; never persist data URLs or temporary signed URLs as catalog photos.
 
-- Lazy-load panel screens and memoize workspace-derived aggregates; only the active screen needs its code and repeat renders must not rescan unchanged records.
+- Lazy-load panel screens and memoize workspace-derived aggregates; navigation links preload routes on intent and idle screen imports avoid click delays, while only the active view factory creates screen elements.
+- Cache the client route's verified panel user for at most 60 seconds and invalidate it on identity changes/sign-out, including in-flight responses; protected server functions still verify every write.
 - Delay snapshot encoding until a debounced explicit edit and serialize saves using the confirmed revision; in-flight edits must receive a subsequent save without disabling the page.
 - Derive report categories from paid expenses and rank recorded units from completed orders in the selected period; historical per-product revenue/margins are omitted because orders contain no line-level financial history.
 - Keep runtime defaults separate from test fixtures and index child persistence rows by parent before decoding; no sample records enter the app bundle and relationship assembly stays linear.

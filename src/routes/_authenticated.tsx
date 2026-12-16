@@ -1,17 +1,15 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { getVerifiedPanelUserId } from '@/features/gevga/utils/panel-session';
 import { workspaceQuery } from '@/features/gevga/queries';
 import { useWorkspace } from '@/features/gevga/workspace';
 export const Route=createFileRoute('/_authenticated')({
   ssr:false,
   beforeLoad:async()=>{
-    const {data,error}=await supabase.auth.getUser();
-    if(error || !data.user) throw redirect({to:'/adm'});
-    const {data:verified,error:verifyError}=await supabase.rpc('panel_session_verified');
-    if(verifyError || !verified) throw redirect({to:'/adm'});
-    return {panelUserId:data.user.id};
+    const panelUserId=await getVerifiedPanelUserId();
+    if(!panelUserId) throw redirect({to:'/adm'});
+    return {panelUserId};
   },
   loader:({context})=>context.queryClient.ensureQueryData(workspaceQuery(context.panelUserId)),
   component:ProtectedWorkspace,

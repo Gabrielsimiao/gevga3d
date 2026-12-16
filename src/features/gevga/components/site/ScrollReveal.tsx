@@ -16,17 +16,18 @@ export function ScrollReveal({
   direction = "up",
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [isVisible, setIsVisible] = useState<boolean>(() => {
-    if (immediate) return true;
-    if (typeof window === "undefined") return true;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return true;
-    }
-    return typeof IntersectionObserver === "undefined";
-  });
+  const [isVisible, setIsVisible] = useState<boolean>(immediate);
 
   useEffect(() => {
     if (immediate || isVisible) {
+      setIsVisible(true);
+      return;
+    }
+
+    if (
+      (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+      typeof IntersectionObserver === "undefined"
+    ) {
       setIsVisible(true);
       return;
     }
